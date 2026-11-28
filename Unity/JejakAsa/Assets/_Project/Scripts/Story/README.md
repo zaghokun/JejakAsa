@@ -8,7 +8,17 @@
 | P04 / SB-04 | `P04_PertemuanOphelia.cs` | Dialog pertemuan kembali dan penanda P04 selesai; dipanggil pengatur posko |
 | P05 / SB-05 | `P05_BayanganAncaman.cs` | Dialog villain, kamera sinematik, lampu, audio, fade dan pemulihan kontrol |
 
-P01 dipasang di scene `Rumah`; P02–P05 memakai scene `Posko`. Naskah acuan ada di `docs/storyboard-dialog-jejak-asa.md`, sedangkan teks yang dimainkan tersimpan di script masing-masing di atas.
+P01 dipasang di scene `Rumah`. P02–P05 memakai scene `Posko`. Teks yang dimainkan diambil dari aset naskah dan naskah acuan ada di `docs/storyboard-dialog-jejak-asa.md`.
+
+## Edit dialog lewat Inspector
+
+1. Di jendela **Project**, buka `Assets/_Project/Resources/NaskahCerita`.
+2. Pilih **Prolog** untuk P01–P05, **Hari 1** sampai **Hari 5** untuk naskah setiap hari, atau **Dialog Umum** untuk sapaan dan dialog berulang.
+3. Buka **Sequences**, pilih urutan berdasarkan nama dan ID, lalu buka **Lines**. Ubah **Speaker** dan **Text**. Baris bisa ditambah, dikurangi, atau diurutkan ulang di array ini.
+
+Pertahankan **ID** dan sisakan minimal satu baris di setiap urutan yang dipakai. Pada dialog umum Pak Jonathan, `{hari}` dan `{paket}` diisi dari progres saat dialog dibuka. P05A berisi dialog di gang Deddy dan P05B berisi dialog di ruang Gas Oke. Kamera berpindah ketika dialog P05B dimulai.
+
+Pada dialog pengantaran, tandai **Handover** di baris saat Vicky menyerahkan paket. Penghitung paket bergerak setelah baris itu dilanjutkan. Titik pertemuan Level 3 dan 5 ada di `Storyboard_AdeganLapangan` pada Hierarchy. Komponen **Story Lapangan Adegan** pada Player menghubungkan setiap titik dengan ID urutan dialog di aset.
 
 Di Hierarchy Posko, buka `P03-P05_PrologPosko`:
 

@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee02621d748614b45ac018f62f5f6550, type: 3}
+  m_Name: Profil_Suasana_Waktu
+  m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.StoryData_ProfilWaktu
+  fase:
+  - waktu: 0
+    warnaCahaya: {r: 1, g: 0.74, b: 0.57, a: 1}
+    intensitasCahaya: 0.91
+    arahCahaya: {x: 25, y: 52}
+    cahayaSekitar: {r: 0.36, g: 0.4, b: 0.52, a: 1}
+    warnaLatar: {r: 0.42, g: 0.45, b: 0.55, a: 1}
+    intensitasPantulan: 0.64
+    porsiLampu: 0.3
+    kabut: 1
+    jarakKabut: {x: 21, y: 48}
+  - waktu: 1
+    warnaCahaya: {r: 1, g: 0.96, b: 0.82, a: 1}
+    intensitasCahaya: 1.14
+    arahCahaya: {x: 42, y: 321}
+    cahayaSekitar: {r: 0.45, g: 0.48, b: 0.52, a: 1}
+    warnaLatar: {r: 0.62, g: 0.71, b: 0.75, a: 1}
+    intensitasPantulan: 0.9
+    porsiLampu: 0
+    kabut: 0
+    jarakKabut: {x: 0, y: 0}
+  - waktu: 2
+    warnaCahaya: {r: 1, g: 0.98, b: 0.94, a: 1}
+    intensitasCahaya: 1.29
+    arahCahaya: {x: 67, y: 332}
+    cahayaSekitar: {r: 0.53, g: 0.56, b: 0.58, a: 1}
+    warnaLatar: {r: 0.65, g: 0.75, b: 0.79, a: 1}
+    intensitasPantulan: 0.96
+    porsiLampu: 0
+    kabut: 0
+    jarakKabut: {x: 0, y: 0}
+  - waktu: 5
+    warnaCahaya: {r: 0.84, g: 0.91, b: 1, a: 1}
+    intensitasCahaya: 0.94
+    arahCahaya: {x: 58, y: 332}
+    cahayaSekitar: {r: 0.48, g: 0.53, b: 0.62, a: 1}
+    warnaLatar: {r: 0.5, g: 0.58, b: 0.66, a: 1}
+    intensitasPantulan: 0.83
+    porsiLampu: 0
+    kabut: 1
+    jarakKabut: {x: 22, y: 53}
+  - waktu: 3
+    warnaCahaya: {r: 1, g: 0.66, b: 0.4, a: 1}
+    intensitasCahaya: 1.08
+    arahCahaya: {x: 24, y: 252}
+    cahayaSekitar: {r: 0.42, g: 0.44, b: 0.56, a: 1}
+    warnaLatar: {r: 0.56, g: 0.44, b: 0.46, a: 1}
+    intensitasPantulan: 0.71
+    porsiLampu: 0.38
+    kabut: 1
+    jarakKabut: {x: 25, y: 57}
+  - waktu: 4
+    warnaCahaya: {r: 0.52, g: 0.66, b: 1, a: 1}
+    intensitasCahaya: 0.5
+    arahCahaya: {x: 44, y: 318}
+    cahayaSekitar: {r: 0.25, g: 0.33, b: 0.5, a: 1}
+    warnaLatar: {r: 0.105, g: 0.145, b: 0.24, a: 1}
+    intensitasPantulan: 0.44
+    porsiLampu: 0.88
+    kabut: 1
+    jarakKabut: {x: 21, y: 44}

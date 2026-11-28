@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -18,6 +19,7 @@ namespace JejakAsa
         public static bool IsActive => active != null && active.playing;
         public bool IsPlaying => playing;
         private bool playing, gasShot, ending;
+        private int gasShotStartLine;
         private float fade, shotStartedAt, startedAt;
         private Camera cameraReference;
         private Camera_IsometrikTetap follow;
@@ -37,24 +39,19 @@ namespace JejakAsa
         private readonly List<AudioSource> sceneAudio = new List<AudioSource>();
         private readonly List<float> sceneAudioLevels = new List<float>();
 
-        private static readonly DialogueLine[] Lines =
-        {
-            new DialogueLine {speaker="Mr. Deddy",text="Posko baru? Kalau mereka mulai melewati gang itu, orang-orang akan lupa siapa yang selama ini mengatur jalan di sini."},
-            new DialogueLine {speaker="Anak buah",text="Mau kami hentikan sekarang, Pak?"},
-            new DialogueLine {speaker="Mr. Deddy",text="Awasi dulu. Aku ingin tahu seberapa jauh mereka berani melangkah."},
-            new DialogueLine {speaker="Mr. Gas Oke",text="Program bantuan tanpa kendaliku? Menarik. Biarkan mereka mulai. Nanti kita bicarakan siapa yang berhak menentukan jalurnya."}
-        };
-
         public bool Play()
         {
             if (!isActiveAndEnabled || playing || narrator == null || cinematicSets == null || player == null || Camera.main == null ||
                 P03_SponsorDanPosko.GetStage(StoryFlow_PengaturAlur.Instance.Progress) != PoskoIntroStage.Threat || StoryDialog_InteraksiNPC.AnyDialogueOpen)
                 return false;
+            var deddyLines = StoryData_NaskahKampanye.Get("P05A");
+            var gasLines = StoryData_NaskahKampanye.Get("P05B");
+            gasShotStartLine = deddyLines.Length;
             active = this; playing = true; ending = false; gasShot = false; fade = 0;
             startedAt = Time.unscaledTime;
             CaptureState();
             StoryDialog_InteraksiNPC.SpeakerChanged += OnSpeaker;
-            StartCoroutine(Begin());
+            StartCoroutine(Begin(deddyLines.Concat(gasLines).ToArray()));
             return true;
         }
 
@@ -80,7 +77,7 @@ namespace JejakAsa
                 { sceneAudio.Add(audio); sceneAudioLevels.Add(audio.volume); }
         }
 
-        private IEnumerator Begin()
+        private IEnumerator Begin(DialogueLine[] lines)
         {
             yield return FadeTo(1, .75f);
             cinematicSets.SetActive(true);
@@ -93,7 +90,7 @@ namespace JejakAsa
             if (tensionAudio != null) { tensionAudio.volume = 0; tensionAudio.Play(); }
             yield return FadeTo(0, .8f);
             yield return new WaitForSecondsRealtime(.75f);
-            if (!narrator.OpenSequence(Lines, () => StartCoroutine(Complete())))
+            if (!narrator.OpenSequence(lines, () => StartCoroutine(Complete())))
             { Restore(); yield break; }
             narrator.HidePresentation = true;
             narrator.EarliestAdvanceTime = Time.unscaledTime + minimumLineSeconds;
@@ -102,7 +99,7 @@ namespace JejakAsa
         private void OnSpeaker(string speaker)
         {
             if (!playing || string.IsNullOrEmpty(speaker)) return;
-            if (speaker == "Mr. Gas Oke" && !gasShot)
+            if (!gasShot && narrator.ActiveLineIndex >= gasShotStartLine)
             {
                 gasShot = true; shotStartedAt = Time.unscaledTime;
                 // A brief cut through black separates the observer in the alley

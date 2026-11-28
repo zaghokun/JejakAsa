@@ -1,7 +1,10 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Linq;
+using System.Reflection;
 using JejakAsa;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -64,6 +67,45 @@ public sealed class P02ListeningTests
             var meshes=actor.GetComponentsInChildren<SkinnedMeshRenderer>();Assert.That(meshes.Length,Is.GreaterThan(0),name);
             var animator=actor.GetComponentInChildren<Animator>();Assert.That(animator.avatar,Is.Not.Null,name);Assert.That(animator.avatar.isHuman,Is.True,name);
             Assert.That(meshes[0].sharedMaterial.mainTexture,Is.Not.Null,name);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator P02ReadsDialogueEditedThroughSerializedInspectorFields()
+    {
+        var flow = StoryFlow_PengaturAlur.Instance;
+        flow.SetStateForTesting(new GameProgressData { currentPhase = DayPhase.PoskoBriefing, requiresP02Listening = true });
+        yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Posko.unity");
+
+        var asset = Resources.Load<StoryData_NaskahKampanye>("NaskahCerita/Prolog");
+        Assert.That(asset, Is.Not.Null);
+        var inspector = new SerializedObject(asset);
+        var sequences = inspector.FindProperty("sequences");
+        var p02 = Enumerable.Range(0, sequences.arraySize).Select(sequences.GetArrayElementAtIndex)
+            .Single(sequence => sequence.FindPropertyRelative("id").stringValue == "P02");
+        var line = p02.FindPropertyRelative("lines").GetArrayElementAtIndex(0).FindPropertyRelative("text");
+        string originalText = line.stringValue;
+        bool alreadyDirty = EditorUtility.IsDirty(asset);
+        const string editedText = "Bu, kami ingin memperbarui catatan kebutuhan warga.";
+
+        try
+        {
+            line.stringValue = editedText;
+            inspector.ApplyModifiedPropertiesWithoutUndo();
+            var story = Object.FindFirstObjectByType<P02_MendengarkanWarga>();
+            var npc = story.GetComponent<StoryDialog_InteraksiNPC>();
+            Assert.That(story.BeginConversation(), Is.True);
+            var activeText = typeof(StoryDialog_InteraksiNPC).GetProperty("ActiveText", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(activeText.GetValue(npc), Is.EqualTo(editedText));
+            Assert.That(flow.Progress.isP02ListeningDone, Is.False);
+        }
+        finally
+        {
+            inspector.Update();
+            line.stringValue = originalText;
+            inspector.ApplyModifiedPropertiesWithoutUndo();
+            if (!alreadyDirty)
+                EditorUtility.ClearDirty(asset);
         }
     }
 }

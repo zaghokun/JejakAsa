@@ -83,7 +83,7 @@ internal static class Editor_Level1_RuteDanRintangan
         foreach(var driver in original.GetComponentsInChildren<Character_AnimasiGerak>(true).Concat(patrol.GetComponentsInChildren<Character_AnimasiGerak>(true)))
         {var so=new SerializedObject(driver);so.FindProperty("runThreshold").floatValue=3.0f;so.ApplyModifiedPropertiesWithoutUndo();}
         var mission=new SerializedObject(find("Player").GetComponent<Mission_PengantaranBantuan>());
-        mission.FindProperty("initialTimeSeconds").floatValue=50;
+        mission.FindProperty("initialTimeSeconds").floatValue=Mission_RencanaWilayah.TimeLimit(1);
         mission.ApplyModifiedPropertiesWithoutUndo();
         EditorSceneManager.MarkSceneDirty(scene);
         AssetDatabase.SaveAssets();

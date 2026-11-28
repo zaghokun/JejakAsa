@@ -24,8 +24,8 @@ Checkbox U adalah kriteria penerimaan game, bukan nomor hari atau checklist yang
 | Kamera | Isometrik dengan orientasi tetap |
 | Kontrol | Input System resmi; CharacterController untuk gerak, tahan Shift kiri/kanan untuk lari |
 | Antarmuka | Unity UI / uGUI dan TextMeshPro; prompt/dialog U03 sudah tersedia |
-| Cakupan graybox saat ini | Posko, rumah, lima map level, tiga penerima per level, timer, dialog, hasil, retry, preman dan genangan |
-| Integrasi berikutnya | Cerita, visual karakter dan lingkungan, penempatan serta kalibrasi rintangan final |
+| Cakupan saat ini | Posko, rumah, lima map level, 3–7 penerima per level, timer, dialog cerita, hasil, retry, preman dan rintangan medan |
+| Integrasi berikutnya | Penyempurnaan visual dan kalibrasi rintangan |
 | Waktu | Rencana awal 21 hari dan cadangan hingga 28 hari; estimasi untuk cakupan revisi perlu disusun ulang |
 
 Urutan development **gameplay-first**: loop pengantaran, progres harian, preman dan genangan tersedia sebagai graybox; integrasi cerita, aset final dan pengujian akhir menyusul.
@@ -39,7 +39,7 @@ Tidak termasuk rancangan saat ini: sistem battle, item, weapon dan reward pertem
 | Kode | Kebutuhan | Status |
 | --- | --- | --- |
 | R01, R03–R06 | Alur harian, rumah, posko, lima map, pengantaran, timer, hasil dan retry | Core graybox tersedia; rancangan diferensiasi 5 level terdokumentasi di [docs/desain-gameplay-5-level.md](docs/desain-gameplay-5-level.md) |
-| R02, R07 | Prolog dan dialog cerita berurutan | P01–P05 terintegrasi; cerita harian dan penutup berikutnya menyusul |
+| R02, R07 | Prolog dan dialog cerita berurutan | SB-01 sampai SB-15 dapat dimainkan dari menu utama hingga tamat |
 | R08–R12 | Reward, item/weapon, boss battle, encounter pilihan dan bantuan warga untuk membuka jalan | Dikeluarkan dari cakupan revisi |
 | R13–R14 | Save/load tiga slot, menu utama dan menu ingame | Core tersedia; verifikasi ulang setelah revisi |
 | R15 | Regresi dan build | Uji ulang dan build revisi diperlukan |
@@ -64,6 +64,41 @@ Save lama tetap mempertahankan field inventori/reward untuk kompatibilitas data,
 
 **Penataan script (23 November 2026):** runtime dikelompokkan ke `Story`, `Player`, `Characters`, `Camera`, `Interaction`, `Mission`, `Obstacles` dan `UI`. Nama komponen memakai awalan sesuai fungsi. Alat Editor dipisah ke `Environment`, `Levels`, `Story` dan `UI`; tes Play Mode juga dikelompokkan. Metadata asli, field Inspector, callback tombol dan format save dipertahankan. 92 kasus tes unik terverifikasi lulus melalui run penuh dan pengujian ulang dua acuan tes lama; 0 Missing Script pada delapan scene. [Peta nama lama–baru, fungsi file dan bahan laporan progres](docs/peta-script-dan-progres.md), [rincian verifikasi](docs/reviews/2026-11-23-script-refactor.md). Build Windows baru belum dibuat.
 
+### Distribusi dan cerita hingga tamat
+
+| Level | Penerima | Waktu | Penempatan penerima tambahan |
+| --- | ---: | ---: | --- |
+| 1 | 3 | 46 detik | Rute awal |
+| 2 | 4 | 62 detik | Bu Yuni di cabang kering sebelah utara |
+| 3 | 5 | 88 detik | Pak Idris sebelum blokade, Bu Mira di jalur alternatif |
+| 4 | 6 | 90 detik | Pak Hasan di sisi barat, Bu Rini setelah persimpangan, Mas Aldi di jalur timur |
+| 5 | 7 | 98 detik | Bu Aminah dan Pak Yusuf di barat, Bu Sinta di tengah, Pak Fajar di timur |
+
+Jumlah paket di posko, HUD, syarat keberhasilan, dan layar hasil mengikuti jumlah penerima. Penerima tambahan memakai model warga dari Posko P02. Untuk menemukan atau memindahkan mereka di Unity, buka `Penerima_Tambahan` pada Hierarchy scene `Kampung_L2` hingga `Kampung_L5`.
+
+Mulai lewat **Permainan Baru** untuk mengikuti prolog dan pengantaran hingga penutup. Briefing membuka pengambilan paket. Setelah misi, selesaikan laporan Jonathan dan dialog Ophelia sebelum pulang. Percakapan keluarga membuka pilihan **Simpan dan istirahat** pada hari 1–4. Hari 5 diakhiri dengan pertemuan, perpisahan di posko, dan percakapan terakhir di rumah. [Storyboard dan naskah dialog](docs/storyboard-dialog-jejak-asa.md).
+
+- **SB-10–SB-11, Hari 3.** Setelah lima paket terantar, ikuti penanda ke Deddy, Pak Jaya, jalan samping, dan titik keterangan warga sebelum kembali ke posko.
+- **SB-12–SB-13, Hari 4.** Pesan Pak Jonathan memanggil Vicky kembali untuk mencocokkan catatan bersama Pak Arif dan warga di posko.
+- **SB-14–SB-15, Hari 5.** Temui Gas Oke di timur setelah tujuh paket sampai, lalu ikuti pertemuan warga, laporan terakhir, dialog Ophelia, dan perpisahan. Setelah berbicara dengan Ibu dan Ayah di rumah, pilih **Lanjutkan** untuk membuka epilog atau **Belum** untuk kembali ke rumah.
+- **Cabang bersama.** Waktu habis membuka dialog dan hasil gagal/parsial. Pemain bisa mengulang dari awal misi atau kembali ke menu lewat konfirmasi. Waktu misi berhenti saat dialog dan setelah seluruh paket terantar.
+
+Verifikasi Play Mode mencakup 104 skenario, termasuk rute jalan kaki ke titik adegan Hari 3 dan 5, pilihan penutup, serta uji ulang sembilan tes menu sesuai storyboard. Tes `FiveDaysDeliverAndFinish` juga lulus dari **Permainan Baru**, melewati P01–P05 dan kelima hari, lalu kembali ke menu dari epilog dalam satu sesi.
+
+Dialog P01–P05 dan Hari 1–5 bisa diedit lewat array **Sequences → Lines** pada aset di `Assets/_Project/Resources/NaskahCerita`. [Panduan edit di Inspector](Unity/JejakAsa/Assets/_Project/Scripts/Story/README.md#edit-dialog-lewat-inspector).
+
+### Finishing lingkungan Level 1–5
+
+Ukuran ortografis berubah dari 10,5 menjadi 7,0 / 6,75 / 6,5 / 6,3 / 6,3. Kamera mengarah ke bawah pada sudut 32° dan berada sekitar 9 m di atas titik player. Dinding dan atap terpilih bisa menyembunyikan permukaannya saat menutupi siluet Vicky. Bayangan dan collider tetap berfungsi.
+
+Jalan masuk dan beberapa lintasan memakai paving bertekstur. Tanah padat dipakai di gang samping dan halaman, dengan rumpun rumput, jemuran, bangku, pot, dan kotak peralatan di sekelilingnya. Detail ini dikelompokkan di `Kampung_DetailLingkungan` pada Hierarchy setiap level. Menu **Jejak Asa → Level 1–5 → Terapkan finishing kampung** menerapkan ulang konfigurasi setelah regenerasi map.
+
+Kalibrasi timer memakai rute pengantaran yang ditelusuri dengan keyboard. Level 3 mendapat tambahan waktu karena patroli dan blokade menghabiskan paling banyak waktu pada percobaan awal. Batas waktu level lain diperketat bertahap agar pemain masih punya ruang mencari jalur dengan bidang pandang yang lebih sempit.
+
+Pada pengujian rute yang sudah diketahui, kelima misi selesai dengan sisa waktu sekitar 30, 44, 34, 69, dan 63 detik. Angka ini mengukur rute uji, termasuk penalti yang terjadi selama percobaan.
+
+Setelah perubahan ini, seluruh 105 tes Unity Play Mode lulus, termasuk rute kelima level, kamera saat Vicky tertutup rumah, visibilitas gerbang Posko, dan campaign dari menu utama hingga epilog.
+
 ## Pembagian tiga role
 
 Dua anggota berkolaborasi pada A/B, satu anggota menangani C. Tidak ada penetapan nama di README. Setiap tugas/file tetap memiliki satu pemilik untuk mencegah konflik edit.
@@ -78,7 +113,7 @@ Dua anggota berkolaborasi pada A/B, satu anggota menangani C. Tidak ada penetapa
 
 Hasil uji graybox lama tidak otomatis membuktikan revisi ini. Kriteria battle, boss, item/weapon, encounter pilihan, dan reward sebelumnya tidak berlaku lagi.
 
-- [ ] **R01, R03–R06 — Siklus dan misi:** uji rumah → posko → level → laporan → rumah untuk lima hari, tiga penerima per map, timer, hasil dan retry.
+- [ ] **R01, R03–R06 — Siklus dan misi:** uji rumah → posko → level → laporan → rumah untuk lima hari, dengan 3–7 penerima per map, timer, hasil dan retry.
 - [ ] **R02, R07 — Cerita:** hubungkan prolog dan dialog sesuai [storyboard](docs/storyboard-dialog-jejak-asa.md); jaga urutan dialog setelah retry dan load.
 - [ ] **Preman pengejar — graybox:** uji radius, pengejaran, pengurangan waktu, pause dan retry; kalibrasi kesulitan setelah integrasi.
 - [ ] **Genangan — graybox:** uji perlambatan dan pemulihan kecepatan; kalibrasi penempatan setelah integrasi.
@@ -380,6 +415,11 @@ Path Unity pada tabel relatif terhadap `Unity/JejakAsa/Assets/_Project/`. [FAQ A
 | Relief lapangan, jalur tanah padat, batu pijakan dan gundukan posko | Geometri proyek melalui [build_posko_surface.py](ArtSource/P02/build_posko_surface.py) | [P02_Posko_Surface.blend](ArtSource/P02/P02_Posko_Surface.blend) → `Art/Environment/PoskoSurface/PoskoSurface.fbx` dan material `Posko_*` |
 | **Brown Mud Dry**, diffuse dan normal OpenGL 2K | **Rob Tuytel / [Poly Haven](https://polyhaven.com/a/brown_mud_dry)** — [CC0](https://polyhaven.com/license) | `Landscape/brown_mud_dry_diff_2k.jpg` dan `PoskoSurface/brown_mud_dry_nor_gl_2k.jpg`; tanah Rumah/Posko |
 | **Ground025**, color, normal OpenGL dan roughness 2K | **Lennart Demes / [ambientCG](https://ambientcg.com/view?id=Ground025)** — [CC0-1.0](https://docs.ambientcg.com/license/) | `Level1Puddles/Ground025_Color.jpg`, `Ground025_NormalGL.jpg`, `Ground025_MetallicSmoothness.png`; roughness dikemas menjadi alpha smoothness. [Registri dan hash sumber](ArtSource/Level1/puddle-source.json) |
+| **Park Dirt**, diffuse dan normal OpenGL 1K | **Christopher Melani / [Poly Haven](https://polyhaven.com/a/park_dirt)** — [CC0](https://polyhaven.com/license) | `KampungFinishing/Textures/park_dirt_*.jpg`, `Tanah_Padat.mat`, dan `Tanah_dan_Rumput.mat`. Dipakai untuk tanah dan gang samping Level 1–5. |
+| **Herringbone Concrete Tile 03**, diffuse dan normal OpenGL 1K | **Charlotte Baglioni / [Poly Haven](https://polyhaven.com/a/herringbone_concrete_tile_03)** — [CC0](https://polyhaven.com/license) | `KampungFinishing/Textures/herringbone_concrete_tile_03_*.jpg` dan `Paving_Beton.mat`. Dipakai untuk jalan masuk dan beberapa lintasan Level 1–5. |
+| **Leafy Grass**, diffuse 1K | **Charlotte Baglioni / [Poly Haven](https://polyhaven.com/a/leafy_grass)** — [CC0](https://polyhaven.com/license) | `KampungFinishing/Textures/leafy_grass_diff_1k.jpg` dan `Tanah_dan_Rumput.mat`. Tekstur dasar rumput di luar pagar dan petak hijau di halaman Level 1–5. |
+| Permukaan jalur, semak, rumpun rumput, bangku, jemuran, pot, dan kotak peralatan | Geometri proyek melalui [Editor_Kampung_Finishing.cs](Unity/JejakAsa/Assets/_Project/Editor/Levels/Editor_Kampung_Finishing.cs). Memakai ulang material rumput dan daun Landscape serta kayu dan terakota Posko P02. | `KampungFinishing/Jalur_Level_*.asset`, `Semak_Luar_Level_*.asset`, `Rumput_Level_*.asset`, `Kain_*.mat`, dan root `Kampung_DetailLingkungan`. [Inventaris file dan SHA-256](docs/asset-inventory.csv) |
+| Profil pencahayaan dan lampu fase waktu | Profil Unity dan geometri tiang lampu proyek melalui [Editor_Suasana_Waktu.cs](Unity/JejakAsa/Assets/_Project/Editor/Story/Editor_Suasana_Waktu.cs) | [Profil_Suasana_Waktu.asset](Unity/JejakAsa/Assets/_Project/Art/Environment/Landscape/Profil_Suasana_Waktu.asset) dapat disunting dari Inspector. Dipakai di Rumah, Posko, dan Kampung Level 1–5. |
 | Bentuk tiga genangan, tepian lumpur, permukaan air, riak dan pagar rute Level 1 | Geometri proyek melalui [Editor_Level1_RuteDanRintangan.cs](Unity/JejakAsa/Assets/_Project/Editor/Levels/Editor_Level1_RuteDanRintangan.cs) | Dua belas mesh `Genangan_*.asset` serta material `Puddle_*`/`Route_*` di `Art/Environment/Level1Puddles/`; material papan `Route_Sign*` masih tersimpan tetapi papan telah dihapus dari map |
 | Rumah, atap genteng, pagar, tiang, jalan dan dekorasi Level 1 | Geometri Unity proyek melalui [Editor_Level1_VisualLingkungan.cs](Unity/JejakAsa/Assets/_Project/Editor/Levels/Editor_Level1_VisualLingkungan.cs); beberapa mesh pohon/planter memakai hasil `build_posko.py` | Tersimpan dalam `Kampung.unity`; mempertahankan rute dan collider gameplay |
 | Gang villain, ruangan Gas Oke, meja, peta rute dan daftar warga P03–P05 | Geometri/material Unity proyek melalui [Editor_P03P05_IntegrasiStory.cs](Unity/JejakAsa/Assets/_Project/Editor/Story/Editor_P03P05_IntegrasiStory.cs) | Root `P03-P05_PrologPosko` pada Posko; material `Threat_*`, `Register_*` dan material karakter di `Art/Environment/Prologue/` |
@@ -422,7 +462,8 @@ Path pada tabel relatif terhadap `Unity/JejakAsa/Assets/_Project/`. Nama `.png` 
 
 | Aset / nama file | Sumber dan pemakaian |
 | --- | --- |
-| `UI/MenuUtama/latar_menu.jpg`, `logo_pixel.png` | Aset menu kontribusi tim/pengguna yang terikat pada MainMenu. Tautan publik, pembuat gambar asli dan lisensi belum dicatat; tidak diganti dalam inventaris ini |
+| `UI/MenuUtama/latar_menu.jpg` | Ilustrasi grafis asli 1920 × 1080 untuk MainMenu, dengan paket bantuan, motif rute, dan palet warna Jejak Asa |
+| `UI/MenuUtama/logo_pixel.png` | Logo menu kontribusi tim/pengguna yang terikat pada MainMenu. Tautan publik, pembuat gambar asli dan lisensi belum dicatat |
 | `UI/AnimeRounded.png` | Gambar UI proyek yang masih tersimpan; tidak ditemukan pada dependensi scene |
 | `Resources/JejakAsaUI/MenuBackground.jpg` | Latar menu dari aset/referensi yang sudah disediakan untuk proyek; dipakai jalur menu OnGUI. Sumber eksternal asli belum tercatat |
 | `Hybrid/kartu`, `pita_gelap`, `lencana`, `berlian` | Set GUI hybrid kontribusi tim/proyek; panel dialog, menu, label dan aksen. Pembuat individual/link publik belum dicatat |

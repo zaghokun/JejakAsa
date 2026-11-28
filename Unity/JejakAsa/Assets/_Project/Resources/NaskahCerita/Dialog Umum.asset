@@ -1,0 +1,244 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41c4abacd58ebc2448005cefcbe714ce, type: 3}
+  m_Name: Dialog Umum
+  m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.StoryData_NaskahKampanye
+  sequences:
+  - name: "Jonathan-Siap \u2014 Jonathan setelah paket diambil"
+    id: Jonathan-Siap
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Kamu sudah siap berangkat. Hati-hati di jalan, Vik."
+  - name: "Jonathan-AmbilPaket \u2014 Jonathan setelah briefing"
+    id: Jonathan-AmbilPaket
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Ambil paket di meja posko sebelum berangkat."
+  - name: "Jonathan-Pulang \u2014 Jonathan setelah laporan dan percakapan"
+    id: Jonathan-Pulang
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Terima kasih, Vik. Keluargamu sudah menunggu di rumah."
+  - name: "Jonathan-TemuiOphelia \u2014 Jonathan setelah laporan"
+    id: Jonathan-TemuiOphelia
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Temui Ophelia sebelum pulang, Vik."
+  - name: "Ophelia-TungguLaporan \u2014 Ophelia sebelum laporan"
+    id: Ophelia-TungguLaporan
+    lines:
+    - speaker: "Ophelia"
+      text: "Lapor ke Pak Jonathan dulu, Vik. Aku tunggu di sini."
+  - name: "Ophelia-Pamit \u2014 Ophelia setelah percakapan Hari 5"
+    id: Ophelia-Pamit
+    lines:
+    - speaker: "Ophelia"
+      text: "Pamit ke Pak Jonathan dan warga dulu, ya."
+  - name: "Ophelia-SampaiBesok \u2014 Ophelia setelah percakapan Hari 1\u20134"
+    id: Ophelia-SampaiBesok
+    lines:
+    - speaker: "Ophelia"
+      text: "Sampai besok, Vik."
+  - name: "Ibu-SetelahPercakapan \u2014 Ibu setelah percakapan malam"
+    id: Ibu-SetelahPercakapan
+    lines:
+    - speaker: "Ibu"
+      text: "Istirahatlah, Nak. Kita lanjutkan besok."
+  - name: "Jonathan-Briefing \u2014 Jonathan \u2014 Briefing umum"
+    id: Jonathan-Briefing
+    lines:
+    - speaker: ""
+      text: "\"Selamat pagi Vicky. Untuk Hari ke-{hari}, kita punya sembako yang harus sampai ke {paket} keluarga di kampung. Pastikan catatannya rapi dan waspada bila ada preman yang menghalangi.\""
+  - name: "Jonathan-Laporan \u2014 Jonathan \u2014 Laporan umum"
+    id: Jonathan-Laporan
+    lines:
+    - speaker: ""
+      text: "\"Kerja bagus Vicky! Semua laporan penyaluran bansos Hari ke-{hari} sudah kuterima dengan baik. Jangan lupa sapa Ophelia sebelum kamu pulang istirahat.\""
+  - name: "Jonathan-Sapaan \u2014 Jonathan \u2014 Sapaan"
+    id: Jonathan-Sapaan
+    lines:
+    - speaker: ""
+      text: "\"Utamakan keselamatan warga dan relawan. Terima kasih atas dedikasimu, Vicky.\""
+  - name: "Ophelia-Briefing \u2014 Ophelia \u2014 Sapaan saat briefing"
+    id: Ophelia-Briefing
+    lines:
+    - speaker: ""
+      text: "\"Hai Vicky! Semangat ya untuk distribusi bansos hari ini. Jangan lupa minum air, cuaca di luar terik sekali.\""
+  - name: "Ophelia-Laporan \u2014 Ophelia \u2014 Laporan umum"
+    id: Ophelia-Laporan
+    lines:
+    - speaker: ""
+      text: "\"Vicky, kamu hebat bisa selesaikan rute hari ini! Istirahatlah dengan baik ya nanti di rumah.\""
+  - name: "Ophelia-Sapaan \u2014 Ophelia \u2014 Sapaan"
+    id: Ophelia-Sapaan
+    lines:
+    - speaker: ""
+      text: "\"Senang melihat warga mulai tersenyum kembali setelah posko ini berjalan.\""
+  - name: "Ibu-Pagi \u2014 Ibu \u2014 Sapaan pagi"
+    id: Ibu-Pagi
+    lines:
+    - speaker: ""
+      text: "\"Vicky, sarapan dulu sebelum berangkat ke posko ya. Hati-hati di jalan dan jangan lupa tersenyum pada tetangga.\""
+  - name: "Ibu-Malam \u2014 Ibu \u2014 Sapaan malam"
+    id: Ibu-Malam
+    lines:
+    - speaker: ""
+      text: "\"Alhamdulillah kamu sudah pulang nak. Mandi lalu istirahatlah di kasurmu. Besok adalah hari perjuangan yang baru.\""
+  - name: "Ibu-Sapaan \u2014 Ibu \u2014 Sapaan"
+    id: Ibu-Sapaan
+    lines:
+    - speaker: ""
+      text: "\"Ibu selalu mendoakan yang terbaik untuk niat tulusmu membantu warga.\""
+  - name: "Penerima-Pos-Sesudah \u2014 Warga pos \u2014 Sesudah paket diterima"
+    id: Penerima-Pos-Sesudah
+    lines:
+    - speaker: ""
+      text: "Alhamdulillah, terima kasih banyak ya mas. Lancar selalu rejekinya. Beras dan sembakonya langsung kami masak buat anak-anak hari ini."
+  - name: "Penerima-Tengah-Sesudah \u2014 Warga tengah \u2014 Sesudah paket diterima"
+    id: Penerima-Tengah-Sesudah
+    lines:
+    - speaker: ""
+      text: "Wah makasih banyak loh mas, bantuan ini sangat bermanfaat buat keluarga saya. Titip salam buat teman-teman relawan yang lain ya!"
+  - name: "Penerima-Timur-Sesudah \u2014 Warga timur \u2014 Sesudah paket diterima"
+    id: Penerima-Timur-Sesudah
+    lines:
+    - speaker: ""
+      text: "Matur nuwun sanget nggih mas... Semoga kebaikan mas dan teman-teman dibalas berlipat ganda. Hati-hati di jalan ya mas."
+  - name: "Penerima-Umum-Sesudah \u2014 Warga umum \u2014 Sesudah paket diterima"
+    id: Penerima-Umum-Sesudah
+    lines:
+    - speaker: ""
+      text: "Alhamdulillah, terima kasih banyak atas bantuan sembakonya mas! Bantuan ini sangat bermanfaat untuk keluarga kami."
+  - name: "Penerima-Pos-Sebelum \u2014 Warga pos \u2014 Sebelum paket diterima"
+    id: Penerima-Pos-Sebelum
+    lines:
+    - speaker: ""
+      text: "Saya sedang menunggu bantuan kebutuhan pokok. Semoga masih ada bagian beras untuk dapur kami..."
+  - name: "Penerima-Tengah-Sebelum \u2014 Warga tengah \u2014 Sebelum paket diterima"
+    id: Penerima-Tengah-Sebelum
+    lines:
+    - speaker: ""
+      text: "Di gang dalam sini banyak lansia yang kesulitan keluar membeli bahan pokok..."
+  - name: "Penerima-Timur-Sebelum \u2014 Warga timur \u2014 Sebelum paket diterima"
+    id: Penerima-Timur-Sebelum
+    lines:
+    - speaker: ""
+      text: "Gang ini sering dijaga preman yang melarang bantuan masuk. Berhati-hatilah kalau lewat sana..."
+  - name: "G01 / Pengejaran"
+    id: G01
+    lines:
+    - speaker: "Vicky"
+      text: "Aku harus mencari jalan agar bantuan tetap sampai tepat waktu."
+    - speaker: "Preman"
+      text: "Jangan kira kamu bisa lewat begitu saja!"
+  - name: "G07 / Waktu habis"
+    id: G07
+    lines:
+    - speaker: "Vicky"
+      text: "Waktunya habis. Aku belum berhasil mengantar semua paket hari ini."
+    - speaker: "Pak Jonathan"
+      text: "Catat apa yang sudah terjadi. Kita akan mencoba lagi dengan rute yang lebih tepat."
+  - name: "G07-Pesan / Pemberitahuan waktu habis"
+    id: G07-Pesan
+    lines:
+    - speaker: "Sistem"
+      text: "Waktu habis. Ulangi level untuk mencoba kembali."
+  - name: "G08-Berhasil / Hasil seluruh paket terantar"
+    id: G08-Berhasil
+    lines:
+    - speaker: "Sistem"
+      text: "Pengantaran selesai. Kembali ke posko dan lapor kepada Pak Jonathan."
+  - name: "G08-Parsial / Hasil sebagian paket terantar"
+    id: G08-Parsial
+    lines:
+    - speaker: "Sistem"
+      text: "Sebagian bantuan tersalurkan, tetapi misi belum selesai. Ulangi level untuk mencoba lagi."
+  - name: "G08-Gagal / Hasil belum ada paket"
+    id: G08-Gagal
+    lines:
+    - speaker: "Sistem"
+      text: "Misi belum berhasil. Ulangi level untuk mencoba lagi."
+  - name: "G09-SebelumPengantaran / SebelumPengantaran"
+    id: G09-SebelumPengantaran
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Selesaikan pengantaran terlebih dahulu. Setelah itu, kembali untuk melapor."
+  - name: "G09-SetelahLaporan / SetelahLaporan"
+    id: G09-SetelahLaporan
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Laporanmu sudah saya catat. Temui Ophelia sebelum pulang."
+  - name: "G09-SetelahOphelia / SetelahOphelia"
+    id: G09-SetelahOphelia
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Laporan untuk hari ini sudah selesai. Silakan pulang dan istirahat."
+  - name: "G10-SebelumPengantaran / SebelumPengantaran"
+    id: G10-SebelumPengantaran
+    lines:
+    - speaker: "Ophelia"
+      text: "Hati-hati di jalan, Vicky. Ceritakan harimu setelah pengantaran selesai."
+  - name: "G10-SetelahPercakapan / SetelahPercakapan"
+    id: G10-SetelahPercakapan
+    lines:
+    - speaker: "Ophelia"
+      text: "Pekerjaan hari ini sudah selesai. Sampai bertemu lagi, Vicky."
+  - name: "G10-TungguLaporan / TungguLaporan"
+    id: G10-TungguLaporan
+    lines:
+    - speaker: "Ophelia"
+      text: "Selamat kembali. Laporkan pengantaran ke Pak Jonathan dulu, ya. Setelah itu kita bicara."
+  - name: "G11-Gerbang / Gerbang"
+    id: G11-Gerbang
+    lines:
+    - speaker: "Sistem"
+      text: "Mau pergi ke mana?"
+  - name: "G11-LevelTerkunci / LevelTerkunci"
+    id: G11-LevelTerkunci
+    lines:
+    - speaker: "Sistem"
+      text: "Level ini belum terbuka. Selesaikan tugas hari ini dan istirahat di rumah."
+  - name: "G11-SebelumLaporan / SebelumLaporan"
+    id: G11-SebelumLaporan
+    lines:
+    - speaker: "Vicky"
+      text: "Aku harus melaporkan hasil pengantaran kepada Pak Jonathan terlebih dahulu."
+  - name: "G11-SebelumOphelia / SebelumOphelia"
+    id: G11-SebelumOphelia
+    lines:
+    - speaker: "Vicky"
+      text: "Aku sudah berjanji akan bercerita kepada Ophelia sebelum pulang."
+  - name: "G11-SebelumIstirahat / SebelumIstirahat"
+    id: G11-SebelumIstirahat
+    lines:
+    - speaker: "Vicky"
+      text: "Pekerjaan hari ini selesai. Aku harus pulang dan beristirahat sebelum memulai tugas berikutnya."
+  - name: "G11-Ibu / Ibu"
+    id: G11-Ibu
+    lines:
+    - speaker: "Ibu"
+      text: "Kalau lelah, pulang dan istirahatlah. Jangan lupa makan."
+  - name: "G11-Ayah / Ayah"
+    id: G11-Ayah
+    lines:
+    - speaker: "Ayah"
+      text: "Semoga pengantaranmu lancar. Sampaikan salam kepada warga di posko."
+  - name: "G12-Jeda / Permainan dijeda"
+    id: G12-Jeda
+    lines:
+    - speaker: "Sistem"
+      text: "Permainan dijeda."
+  - name: "G12-Konfirmasi / Konfirmasi menu utama"
+    id: G12-Konfirmasi
+    lines:
+    - speaker: "Sistem"
+      text: "Kembali ke menu utama? Progres yang belum disimpan dapat hilang."

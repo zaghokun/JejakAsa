@@ -21,6 +21,9 @@ public class UI_PenutupCerita : MonoBehaviour
     bool udahDitutup = false;
     float waktuBuka;
     string sceneTadi = "";
+    bool storyboardEnding;
+    Texture2D villageArt;
+    const float previewSeconds = 1.5f;
 
     void Update()
     {
@@ -44,13 +47,17 @@ public class UI_PenutupCerita : MonoBehaviour
             {
                 lagiBuka = true;
                 waktuBuka = Time.unscaledTime;
+                storyboardEnding = gm.Progress.usesCampaignStoryboard;
+                if (storyboardEnding && villageArt == null)
+                    villageArt = Resources.Load<Texture2D>("JejakAsaUI/EpilogPosko");
             }
         }
 
-        if (lagiBuka && Keyboard.current != null)
+        if (lagiBuka && Keyboard.current != null &&
+            Time.unscaledTime - waktuBuka >= (storyboardEnding && villageArt != null ? previewSeconds + .4f : .4f))
         {
             if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame) KeMenuUtama();
-            if (Keyboard.current.digit2Key.wasPressedThisFrame) Tutup();
+            if (!storyboardEnding && Keyboard.current.digit2Key.wasPressedThisFrame) Tutup();
         }
     }
 
@@ -79,11 +86,23 @@ public class UI_PenutupCerita : MonoBehaviour
         float lebarLayar = Screen.width / skala;
         float tinggiLayar = Screen.height / skala;
 
-        float muncul = Mathf.Clamp01((Time.unscaledTime - waktuBuka) / 0.4f);
+        float elapsed = Time.unscaledTime - waktuBuka;
+        float preview = storyboardEnding && villageArt != null ? previewSeconds : 0f;
+        float muncul = Mathf.Clamp01((elapsed - preview) / 0.4f);
+        if (storyboardEnding && villageArt != null)
+            GUI.DrawTexture(new Rect(0, 0, lebarLayar, tinggiLayar), villageArt, ScaleMode.ScaleAndCrop);
+        if (elapsed < preview)
+        {
+            GUI.matrix = lamaMatrix;
+            return;
+        }
         GUI.DrawTexture(new Rect(0, 0, lebarLayar, tinggiLayar), UI_TemaVisual.DimTex);
 
         Rect kartu = new Rect((lebarLayar - 660) / 2, (tinggiLayar - 560) / 2 + (1 - muncul) * 16, 660, 560);
-        UI_TemaVisual.Header(kartu, "PERJALANAN SELESAI", "Lima hari, lima jejak harapan.", "Bantuan sudah sampai ke warga kampung. Terima kasih sudah ikut melangkah bersama Vicky.");
+        if (storyboardEnding)
+            UI_TemaVisual.Header(kartu, "BANTUAN SAMPAI, HARAPAN TUMBUH", "JEJAK ASA", StoryKampanye_Pengantaran.EndingNarration);
+        else
+            UI_TemaVisual.Header(kartu, "PERJALANAN SELESAI", "Lima hari, lima jejak harapan.", "Bantuan sudah sampai ke warga kampung. Terima kasih sudah ikut melangkah bersama Vicky.");
 
         // hari 1-5 semua udah selesai
         UI_TemaVisual.Journey(new Rect(kartu.x + 56, kartu.y + 214, kartu.width - 112, 100), 5, 5);
@@ -99,8 +118,8 @@ public class UI_PenutupCerita : MonoBehaviour
         GUI.Label(new Rect(kartu.x, kartu.y + 360, kartu.width, 22), "Jejak Asa  -  Kelompok 5  -  Grafika Komputer", kredit);
 
         if (UI_TemaVisual.Button(new Rect(kartu.x + 56, kartu.y + 404, kartu.width - 112, 54), "1. Kembali ke menu utama", UI_TemaVisual.TealBtnStyle)) KeMenuUtama();
-        if (UI_TemaVisual.Button(new Rect(kartu.x + 56, kartu.y + 468, kartu.width - 112, 46), "2. Lihat-lihat rumah dulu", UI_TemaVisual.AmberBtnStyle)) Tutup();
-        GUI.Label(new Rect(kartu.x, kartu.y + 522, kartu.width, 20), "1 / Enter  Menu utama     2  Tutup", UI_TemaVisual.HintStyle);
+        if (!storyboardEnding && UI_TemaVisual.Button(new Rect(kartu.x + 56, kartu.y + 468, kartu.width - 112, 46), "2. Lihat-lihat rumah dulu", UI_TemaVisual.AmberBtnStyle)) Tutup();
+        GUI.Label(new Rect(kartu.x, kartu.y + 522, kartu.width, 20), storyboardEnding ? "1 / Enter  Menu utama" : "1 / Enter  Menu utama     2  Tutup", UI_TemaVisual.HintStyle);
 
         GUI.matrix = lamaMatrix;
     }

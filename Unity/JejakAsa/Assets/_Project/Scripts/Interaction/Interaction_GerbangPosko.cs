@@ -26,6 +26,8 @@ namespace JejakAsa
 
         private bool isPlayerInRange;
         private bool isGateMenuOpen;
+        private bool checkedArrival;
+        private bool insideOnArrival;
         private float gateOpenedAt;
         private string lockedDepartReason;
         private string lockedHomeReason;
@@ -48,6 +50,16 @@ namespace JejakAsa
 
             float dist = Vector3.Distance(transform.position, playerTransform.position);
             isPlayerInRange = dist <= interactionRadius;
+            if (!checkedArrival)
+            {
+                checkedArrival = true;
+                insideOnArrival = isPlayerInRange;
+            }
+            if (insideOnArrival)
+            {
+                if (isPlayerInRange) return;
+                insideOnArrival = false;
+            }
 
             Keyboard kb = Keyboard.current;
             if (kb == null)
@@ -100,7 +112,7 @@ namespace JejakAsa
                 string scenePath = level == 1 ? levelScenePath : $"Assets/_Project/Scenes/Kampung_L{level}.unity";
                 if (SceneUtility.GetBuildIndexByScenePath(scenePath) < 0)
                 {
-                    lockedDepartReason = "Wilayah misi tidak tersedia di build.";
+                    lockedDepartReason = StoryData_NaskahKampanye.GetText("G11-LevelTerkunci");
                     return;
                 }
                 StoryFlow_PengaturAlur.Instance.LastSpawnPoint = "PosBantuan";
@@ -132,7 +144,7 @@ namespace JejakAsa
         {
             if(UI_MenuSesi.InputBlocked || StoryDialog_InteraksiNPC.AnyDialogueOpen) return;
             UI_TemaVisual.EnsureInitialized();
-            if(isPlayerInRange && !isGateMenuOpen && Interaction_AmbilPaketPosko.IsNearestInteraction(this,playerTransform)) UI_TemaVisual.Prompt("Pilih tujuan perjalanan");
+            if(isPlayerInRange && !insideOnArrival && !isGateMenuOpen && Interaction_AmbilPaketPosko.IsNearestInteraction(this,playerTransform)) UI_TemaVisual.Prompt("Pilih tujuan perjalanan");
             if(!isGateMenuOpen) return;
             GUI.depth=-100;
             Matrix4x4 old=GUI.matrix; float scale=UI_TemaVisual.Scale;
@@ -140,14 +152,14 @@ namespace JejakAsa
             float sw=Screen.width/scale,sh=Screen.height/scale;
             GUI.DrawTexture(new Rect(0,0,sw,sh),UI_TemaVisual.DimTex);
             Rect r=new Rect((sw-660)/2,(sh-580)/2,660,580);
-            UI_TemaVisual.Header(r,"GERBANG POSKO / HARI "+StoryFlow_PengaturAlur.Instance.CurrentDay,"Ke mana langkahmu?","Perjalanan mengikuti persiapan dan tugas yang sudah kamu selesaikan.");
+            UI_TemaVisual.Header(r,"GERBANG POSKO / HARI "+StoryFlow_PengaturAlur.Instance.CurrentDay,StoryData_NaskahKampanye.GetText("G11-Gerbang"),"Perjalanan mengikuti persiapan dan tugas yang sudah kamu selesaikan.");
             bool depart=StoryFlow_PengaturAlur.Instance.CanDepartToLevel(out string departReason);
             bool home=StoryFlow_PengaturAlur.Instance.CanGoHomeFromPosko(out string homeReason);
-            if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+214,604,58),"1. Antarkan bantuan / Wilayah "+StoryFlow_PengaturAlur.Instance.CurrentLevel,depart?UI_TemaVisual.TealBtnStyle:UI_TemaVisual.LockedBtnStyle)) TryDepartToLevel();
+            if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+214,604,58),"1. Berangkat ke Level "+StoryFlow_PengaturAlur.Instance.CurrentLevel,depart?UI_TemaVisual.TealBtnStyle:UI_TemaVisual.LockedBtnStyle)) TryDepartToLevel();
             GUI.Label(new Rect(r.x+32,r.y+278,596,44),depart?(string.IsNullOrEmpty(lockedDepartReason)?"Paket siap. Warga menantikan kedatanganmu.":lockedDepartReason):"Terkunci · "+departReason,UI_TemaVisual.Small);
             if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+330,604,58),"2. Pulang ke rumah",home?UI_TemaVisual.TealBtnStyle:UI_TemaVisual.LockedBtnStyle)) TryGoHome();
             GUI.Label(new Rect(r.x+32,r.y+400,596,48),home?"Kembali ke rumah Vicky untuk beristirahat.":"Terkunci · "+homeReason,UI_TemaVisual.Small);
-            if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+468,604,48),"3. Tetap di posko",UI_TemaVisual.AmberBtnStyle)) CloseGateMenu();
+            if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+468,604,48),"3. Batal",UI_TemaVisual.AmberBtnStyle)) CloseGateMenu();
             UI_TemaVisual.Rule(r.x+28,r.y+538,604);
             GUI.Label(new Rect(r.x+28,r.y+550,604,20),"1–3  Pilih tujuan     Esc  Kembali",UI_TemaVisual.HintStyle);
             GUI.matrix=old;

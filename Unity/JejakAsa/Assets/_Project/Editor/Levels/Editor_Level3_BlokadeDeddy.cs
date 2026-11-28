@@ -46,6 +46,7 @@ internal static class Editor_Level3_BlokadeDeddy
         RunOnLevel3Scene(scene =>
         {
             RemoveFromScene(scene);
+            Editor_Storyboard_Adegan.RemoveField(scene);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
@@ -161,6 +162,8 @@ internal static class Editor_Level3_BlokadeDeddy
         var challengeRoot = new GameObject(RootChallengeName);
         SceneManager.MoveGameObjectToScene(challengeRoot, scene);
         BuildChallengeLayout(challengeRoot.transform, find, mud, water, ripple, routeTimber, routeFence, ironMat, timberMat, drumMat, guardMaterial, deddyMat);
+        Editor_Level2Sampai5_TitikPengantaran.Apply(scene, 3);
+        Editor_Storyboard_Adegan.ApplyField(scene, 3);
     }
 
     private static void SetupCharacters(Func<string, GameObject> find, Material guardMaterial)
@@ -288,14 +291,7 @@ internal static class Editor_Level3_BlokadeDeddy
                 visualRoot, villageTreePositions[i], 1.0f, i, fbxMeshes, terracottaRoof, timberMat, deepGreenMat, fallbackCanopyMesh);
         }
 
-        // Dramatic warm-dusk golden lighting signaling heightened threat
-        var sunLight = find("Directional Light")?.GetComponent<Light>();
-        if (sunLight != null)
-        {
-            sunLight.color = new Color(1.0f, 0.80f, 0.62f);
-            sunLight.intensity = 0.95f;
-            sunLight.shadows = LightShadows.Soft;
-        }
+        Editor_Suasana_Waktu.Configure(visualRoot.gameObject.scene, 3);
     }
 
     private static void BuildChallengeLayout(
@@ -401,15 +397,6 @@ internal static class Editor_Level3_BlokadeDeddy
                 radius: 7.5f, chaseSpeed: 4.9f, patrolSpeed: 2.15f, leash: 8.2f, penalty: 15f, retreatSeconds: 0.9f);
             deddy.SetActive(true);
         }
-
-        // Tight calibrated Day 3 timer (55 seconds)
-        var player = find("Player")?.GetComponent<Mission_PengantaranBantuan>();
-        if (player != null)
-        {
-            var so = new SerializedObject(player);
-            so.FindProperty("initialTimeSeconds").floatValue = 55f;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
     }
 
     private static void ConfigureLevel3Guard(GameObject go, Vector3[] patrolRoute, float radius, float chaseSpeed, float patrolSpeed, float leash, float penalty, float retreatSeconds)
@@ -462,6 +449,8 @@ internal static class Editor_Level3_BlokadeDeddy
 
     internal static void RemoveFromScene(Scene scene)
     {
+        Editor_Level2Sampai5_TitikPengantaran.Remove(scene);
+
         foreach (var old in scene.GetRootGameObjects()
             .Where(o => o.name == RootVisualName || o.name == RootChallengeName)
             .ToArray())
@@ -526,6 +515,7 @@ internal static class Editor_Level3_BlokadeDeddy
         if (player != null)
         {
             var so = new SerializedObject(player);
+            so.FindProperty("initialPackages").intValue = 3;
             so.FindProperty("initialTimeSeconds").floatValue = 180f;
             so.ApplyModifiedPropertiesWithoutUndo();
         }

@@ -80,6 +80,8 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
         yield return Press(Key.Digit2);
         yield return Press(Key.Digit1);
         Assert.That(Time.timeScale, Is.Zero, "Membatalkan konfirmasi harus tetap dalam pause.");
+        Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(KampungPath));
+        yield return Press(Key.Digit4);
         yield return Press(Key.Digit2);
         yield return Press(Key.Digit2);
         yield return null;
@@ -157,13 +159,13 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
             yield return SceneManager.LoadSceneAsync(MenuPath, LoadSceneMode.Single);
             UI_MenuSesi menu = Object.FindFirstObjectByType<UI_MenuSesi>();
             yield return Press(Key.Digit2);
-            Assert.That(menu.MenuNotice, Does.Contain("Belum"));
+            Assert.That(menu.MenuNotice, Is.EqualTo("Tidak ada data tersimpan."));
             yield return Press(Key.Digit3);
             yield return Press(Key.Digit3);
             Assert.That(menu.MenuNotice, Does.Contain("kosong"));
             PlayerPrefs.SetString(keys[4], "not json");
             yield return Press(Key.Digit3);
-            Assert.That(menu.MenuNotice, Does.Contain("tidak valid"));
+            Assert.That(menu.MenuNotice, Is.EqualTo("Data tidak dapat dimuat. Periksa kembali data tersimpan."));
             Assert.That(PlayerPrefs.GetString(keys[4]), Is.EqualTo("not json"));
             Assert.That(flow.LoadGame(3), Is.False);
             Assert.That(StoryFlow_PengaturAlur.GetSlotMeta(3).exists, Is.True);

@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41c4abacd58ebc2448005cefcbe714ce, type: 3}
+  m_Name: Hari 4
+  m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.StoryData_NaskahKampanye
+  sequences:
+  - name: "L4-01 \u2014 Briefing"
+    id: L4-01
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Warga sudah menyerahkan keterangan tentang gang. Sponsor juga menerima permintaan agar seluruh bantuan di wilayah ini disalurkan melalui pihak lain."
+    - speaker: "Vicky"
+      text: "Apakah itu orang yang dimaksud Deddy?"
+    - speaker: "Pak Jonathan"
+      text: "Permintaannya atas nama Mr. Gas Oke. Kita belum tahu hubungan mereka. Hari ini antar enam paket dan cocokkan daftar penerima dengan warga seperti biasa."
+    - speaker: "Vicky"
+      text: "Jadi kita tetap bekerja, sambil memastikan semua catatan jelas."
+    - speaker: "Pak Jonathan"
+      text: "Tepat. Kita tidak akan menuduh siapa pun tanpa dasar."
+  - name: "L4-02 \u2014 Bu Dewi"
+    id: L4-02
+    lines:
+    - speaker: "Bu Dewi"
+      text: "Kami sempat diberi tahu bahwa posko akan tutup. Apakah benar?"
+    - speaker: "Vicky"
+      text: "Tidak, Bu. Posko masih berjalan. Ini paket untuk keluarga Ibu, dan jadwal resmi bisa diperiksa langsung di posko."
+      handover: 1
+    - speaker: "Bu Dewi"
+      text: "Baik. Saya akan menyampaikan informasi itu kepada tetangga agar mereka tidak bingung."
+  - name: "L4-03 \u2014 Pak Arif"
+    id: L4-03
+    lines:
+    - speaker: "Pak Arif"
+      text: "Saya mencatat tanggal bantuan yang diterima rumah-rumah di sekitar sini. Ada beberapa kabar yang tidak cocok dengan catatan kami."
+    - speaker: "Vicky"
+      text: "Terima kasih, Pak. Ini paket Bapak. Boleh catatannya dibawa ke pertemuan warga dan Jonathan?"
+      handover: 1
+    - speaker: "Pak Arif"
+      text: "Boleh. Kami bisa mencocokkannya bersama, bukan hanya percaya kabar yang beredar."
+  - name: "L4-04 \u2014 Tia"
+    id: L4-04
+    lines:
+    - speaker: "Tia"
+      text: "Ada orang yang meminta kami menandatangani daftar tanpa menjelaskan isinya. Kami belum menandatanganinya."
+    - speaker: "Vicky"
+      text: "Keputusan yang baik untuk memeriksa dulu. Ini bantuan untuk rumahmu; tidak ada kewajiban menandatangani dokumen yang tidak kamu pahami untuk menerimanya."
+      handover: 1
+    - speaker: "Tia"
+      text: "Saya akan membawa salinannya ke pertemuan warga."
+  - name: "L4-05 \u2014 Tekanan di jalur"
+    id: L4-05
+    lines:
+    - speaker: "Preman"
+      text: "Posko kalian sebentar lagi tidak dibutuhkan. Serahkan saja jalur ini ke orang yang lebih berpengalaman."
+    - speaker: "Vicky"
+      text: "Warga berhak mengetahui siapa yang menyalurkan bantuan dan bagaimana catatannya dibuat."
+    - speaker: "Preman"
+      text: "Kalau begitu, coba lewat dulu."
+  - name: "L4-06 \u2014 Suara warga"
+    id: L4-06
+    lines:
+    - speaker: "Bu Dewi"
+      text: "Kami ingin berbicara denganmu. Jangan halangi pengantaran ke rumah-rumah kami."
+    - speaker: "Preman"
+      text: "Kalian ikut campur juga?"
+    - speaker: "Bu Dewi"
+      text: "Ini kampung kami. Kami berhak menyampaikan kebutuhan kami."
+  - name: "L4-07 \u2014 Misi selesai"
+    id: L4-07
+    lines:
+    - speaker: "Vicky"
+      text: "Pengantaran selesai. Aku harus menyampaikan kabar dan mengundang warga mencocokkan catatan di posko."
+  - name: "L4-08 \u2014 Ulang interaksi warga"
+    id: L4-08
+    lines:
+    - speaker: "Warga"
+      text: "Paketnya sudah kami terima. Kami akan membawa catatan kami ke pertemuan di posko."
+  - name: "L4-09 \u2014 Pesan untuk posko"
+    id: L4-09
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Vicky, warga sudah sampai di posko untuk mencocokkan catatan. Kembali setelah kamu selesai."
+    - speaker: "Vicky"
+      text: "Baik, Pak. Semua paket sudah sampai. Saya segera kembali."
+  - name: "L4-10 \u2014 Laporan dan pertemuan"
+    id: L4-10
+    lines:
+    - speaker: "Vicky"
+      text: "Enam paket sudah diterima. Warga juga ingin memeriksa kabar tentang posko dan dokumen yang diminta pihak lain."
+    - speaker: "Pak Jonathan"
+      text: "Mari kita cocokkan catatan warga dengan daftar posko. Terima kasih sudah membawa persoalan ini ke pertemuan, bukan mengambil keputusan sendiri."
+    - speaker: "Pak Arif"
+      text: "Catatan kami menunjukkan ada pengantar yang diminta berhenti di gang. Kami siap menyampaikan keterangan."
+    - speaker: "Pak Jonathan"
+      text: "Saya akan meneruskan catatan dan keterangan yang warga setujui kepada sponsor. Mr. Gas Oke meminta pertemuan besok; warga perlu ikut menentukan tanggapan kita."
+  - name: "L4-11 \u2014 Ophelia"
+    id: L4-11
+    lines:
+    - speaker: "Ophelia"
+      text: "Tadi banyak warga datang. Posko ini semakin ramai."
+    - speaker: "Vicky"
+      text: "Awalnya aku membayangkan tempat ini hanya untuk menyimpan paket. Sekarang rasanya seperti tempat semua orang bisa didengar."
+    - speaker: "Ophelia"
+      text: "Karena mereka ikut membangunnya. Kamu juga akhirnya belajar menyiapkan lebih dari satu kursi."
+    - speaker: "Vicky"
+      text: "Aku sengaja menyiapkan satu di dekatku."
+    - speaker: "Ophelia"
+      text: "Untuk siapa?"
+    - speaker: "Vicky"
+      text: "Untuk teman yang selalu mengingatkanku mendengar orang lain."
+    - speaker: "Ophelia"
+      text: "Kalau begitu, aku akan duduk di sana setelah pekerjaanku selesai."
+  - name: "L4-12 \u2014 Di rumah"
+    id: L4-12
+    lines:
+    - speaker: "Ibu"
+      text: "Besok akan ada pertemuan penting?"
+    - speaker: "Vicky"
+      text: "Ya. Kami ingin memastikan keputusan soal bantuan dibuat bersama warga, bukan hanya oleh orang yang paling berkuasa."
+    - speaker: "Ibu"
+      text: "Kalau begitu, dengarkan mereka seperti yang kamu janjikan saat pulang."
+  - name: "L4-13 \u2014 Istirahat"
+    id: L4-13
+    lines:
+    - speaker: "Vicky"
+      text: "Aku siap untuk besok. Sekarang waktunya istirahat."
+  - name: "L4-14 \u2014 Pak Hasan"
+    id: L4-14
+    lines:
+    - speaker: "Pak Hasan"
+      text: "Sini, taruh dekat lampu. Sejak gelap, orang jadi ragu lewat gang ini."
+  - name: "L4-15 \u2014 Bu Rini"
+    id: L4-15
+    lines:
+    - speaker: "Bu Rini"
+      text: "Tadi tetangga menyalakan lampu teras supaya jalan kelihatan. Ikuti lampu itu saat kembali."
+  - name: "L4-16 \u2014 Mas Aldi"
+    id: L4-16
+    lines:
+    - speaker: "Mas Aldi"
+      text: "Aku sudah kabari rumah di ujung. Kalau semuanya sudah dapat jatah, kami siap datang ke posko."

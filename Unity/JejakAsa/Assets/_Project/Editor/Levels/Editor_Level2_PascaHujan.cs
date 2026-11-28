@@ -164,6 +164,7 @@ internal static class Editor_Level2_PascaHujan
         var challengeRoot = new GameObject(RootChallengeName);
         SceneManager.MoveGameObjectToScene(challengeRoot, scene);
         BuildChallengeLayout(challengeRoot.transform, find, mud, water, ripple, routeTimber, routeFence, plankMat, sandbagMat, warningMat, guardMaterial);
+        Editor_Level2Sampai5_TitikPengantaran.Apply(scene, 2);
     }
 
     private static void SetupCharacters(Func<string, GameObject> find, Material guardMaterial)
@@ -175,32 +176,7 @@ internal static class Editor_Level2_PascaHujan
                 CharacterFolder + "P01/Vicky.fbx", CharacterFolder + "P01/Vicky.mat", 1.70f, "Vicky");
         }
 
-        ResidentSpec[] residents =
-        {
-            new ResidentSpec
-            {
-                objectName = "Warga_01_Graybox", visualName = "Ibu_Visual",
-                fbx = CharacterFolder + "P01/Ibu.fbx", mat = CharacterFolder + "P01/Ibu.mat", height = 1.62f,
-                speaker = "Ibu Nur", displayName = "Ibu Nur (Warga Pos)",
-                dialogue = "Syukurlah kamu datang lagi hari ini, Nak. Semalam hujan deras bikin gang tengah terendam dan ditutup barikade. Kalau mau ke rumah Pak Arif, lewat jembatan papan di barat ya!"
-            },
-            new ResidentSpec
-            {
-                objectName = "Warga_02_Graybox", visualName = "PakArif_Visual",
-                fbx = CharacterFolder + "PoskoP02/PakArif.fbx", mat = CharacterFolder + "PoskoP02/PakArif.mat", height = 1.72f,
-                speaker = "Pak Arif", displayName = "Pak Arif (Warga Tengah)",
-                dialogue = "Terima kasih bantuannya, Nak! Banjir semalam bikin lumpurnya dalam sekali, untung warga sudah pasang jembatan papan di gang sebelah. Tetap awasi preman yang patroli di jalan ya!"
-            },
-            new ResidentSpec
-            {
-                objectName = "Warga_03_Graybox", visualName = "BuRina_Visual",
-                fbx = CharacterFolder + "PoskoP02/BuRina.fbx", mat = CharacterFolder + "PoskoP02/BuRina.mat", height = 1.63f,
-                speaker = "Bu Rina", displayName = "Bu Rina (Warga Timur)",
-                dialogue = "Alhamdulillah paket hari kedua sampai juga. Air masih menggenang di gang depan, hati-hati melangkah di pinggir jalan supaya tidak terjebak lumpur."
-            }
-        };
-
-        ApplyResidents(find, residents);
+        ApplyPrimaryResidents(find);
 
         var preman = find("Preman_Graybox");
         if (preman != null)
@@ -212,6 +188,37 @@ internal static class Editor_Level2_PascaHujan
             ApplyGuardMaterials(preman, guardMaterial);
             preman.SetActive(true);
         }
+    }
+
+    internal static void ApplyPrimaryResidents(Func<string, GameObject> find)
+    {
+        ResidentSpec[] residents =
+        {
+            new ResidentSpec
+            {
+                objectName = "Warga_01_Graybox", visualName = "PakBima_Visual",
+                fbx = CharacterFolder + "PoskoP02/PakArif.fbx", mat = CharacterFolder + "PoskoP02/PakArif.mat", height = 1.72f,
+                speaker = "Pak Bima", displayName = "Pak Bima",
+                dialogue = "Gang tengah terendam setelah hujan. Kalau mau ke rumah berikutnya, lewat jembatan papan di barat."
+            },
+            new ResidentSpec
+            {
+                objectName = "Warga_02_Graybox", visualName = "BuLina_Visual",
+                fbx = CharacterFolder + "P01/Ibu.fbx", mat = CharacterFolder + "P01/Ibu.mat", height = 1.62f,
+                speaker = "Bu Lina", displayName = "Bu Lina",
+                dialogue = "Terima kasih bantuannya, Nak! Banjir semalam bikin lumpurnya dalam sekali, untung warga sudah pasang jembatan papan di gang sebelah. Tetap awasi preman yang patroli di jalan ya!"
+            },
+            new ResidentSpec
+            {
+                objectName = "Warga_03_Graybox", visualName = "MasDamar_Visual",
+                fbx = CharacterFolder + "PoskoP02/PakArif.fbx", mat = CharacterFolder + "PoskoP02/PakArif.mat", height = 1.66f,
+                speaker = "Mas Damar", displayName = "Mas Damar",
+                dialogue = "Alhamdulillah paket hari kedua sampai juga. Air masih menggenang di gang depan, hati-hati melangkah di pinggir jalan supaya tidak terjebak lumpur."
+            }
+        };
+
+        ApplyResidents(find, residents);
+
     }
 
     internal static void ApplyResidents(Func<string, GameObject> find, ResidentSpec[] residents)
@@ -312,14 +319,7 @@ internal static class Editor_Level2_PascaHujan
                 visualRoot, villageTreePositions[i], 1.0f, i, fbxMeshes, terracottaRoof, timberMat, deepGreenMat, fallbackCanopyMesh);
         }
 
-        // Cool overcast post-rain lighting (distinct from Level 1's warm orange sunset)
-        var sunLight = find("Directional Light")?.GetComponent<Light>();
-        if (sunLight != null)
-        {
-            sunLight.color = new Color(0.80f, 0.88f, 1.0f);
-            sunLight.intensity = 0.98f;
-            sunLight.shadows = LightShadows.Soft;
-        }
+        Editor_Suasana_Waktu.Configure(visualRoot.gameObject.scene, 2);
     }
 
     internal static void DressExistingHouse(Transform root, GameObject houseBox, string visualName, Material wallMat, Material roofMat, Material timberMat, Material concreteMat)
@@ -403,15 +403,6 @@ internal static class Editor_Level2_PascaHujan
             ConfigureLevel2Guard(patrolEast, new[] { new Vector3(8.5f, 1f, -2.2f), new Vector3(14.5f, 1f, -2.2f) });
             ApplyGuardMaterials(patrolEast, guardMaterial);
         }
-
-        // Calibrated Day 2 timer (60 seconds)
-        var player = find("Player")?.GetComponent<Mission_PengantaranBantuan>();
-        if (player != null)
-        {
-            var so = new SerializedObject(player);
-            so.FindProperty("initialTimeSeconds").floatValue = 60f;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
     }
 
     private static void ConfigureLevel2Guard(GameObject go, Vector3[] patrolRoute)
@@ -493,6 +484,8 @@ internal static class Editor_Level2_PascaHujan
 
     internal static void RemoveFromScene(Scene scene)
     {
+        Editor_Level2Sampai5_TitikPengantaran.Remove(scene);
+
         foreach (var old in scene.GetRootGameObjects()
             .Where(o => o.name == RootVisualName || o.name == RootChallengeName)
             .ToArray())
@@ -556,6 +549,7 @@ internal static class Editor_Level2_PascaHujan
         if (player != null)
         {
             var so = new SerializedObject(player);
+            so.FindProperty("initialPackages").intValue = 3;
             so.FindProperty("initialTimeSeconds").floatValue = 180f;
             so.ApplyModifiedPropertiesWithoutUndo();
         }

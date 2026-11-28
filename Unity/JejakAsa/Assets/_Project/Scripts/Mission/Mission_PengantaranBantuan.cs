@@ -9,8 +9,8 @@ namespace JejakAsa
     public enum MissionOutcome
     {
         InProgress,
-        Success,        // 3/3 paket terantar tepat waktu (U08)
-        PartialSuccess, // 1-2 paket terantar, waktu habis (U08)
+        Success,        // Semua paket terantar tepat waktu (U08)
+        PartialSuccess, // Sebagian paket terantar, waktu habis (U08)
         Failed          // 0 paket terantar, waktu habis (U08)
     }
 
@@ -58,6 +58,13 @@ namespace JejakAsa
         private string outcomeReason = "";
         private bool isOutcomeOpen = false;
         private bool isSystemDialogue = false;
+        private bool encounterSeen;
+        private bool closingStoryPresented;
+        private int storyboardDay;
+        private Camera_IsometrikTetap closingCamera;
+        private StoryLapangan_Adegan fieldStory;
+        private Mission_PenerimaBantuan pendingDelivery;
+        private System.Action storyDialogueCompleted;
         private DialogueLine[] dialogueLines;
         private int dialogueLineIndex;
         private int dialogueAdvanceFrame = -1;
@@ -83,16 +90,19 @@ namespace JejakAsa
         public bool IsDialogueOpen { get; private set; }
 
         public int PackagesRemaining => packagesRemaining;
+        public int PackageGoal => initialPackages;
         public int DeliveredCount => deliveredCount;
         public int Trust => trust;
         public float TimeRemaining => timeRemaining;
         public bool IsTimeExpired => timeRemaining <= 0f;
         public bool IsMissionCompleted => deliveredCount >= initialPackages;
+        private string SuccessMessage => $"Semua {PackageGoal} paket bantuan berhasil disalurkan tepat waktu!";
 
         public MissionOutcome Outcome => outcome;
         public string OutcomeReason => outcomeReason;
         public bool IsOutcomeOpen => isOutcomeOpen;
         public bool IsMissionEnded => outcome != MissionOutcome.InProgress;
+        internal string StoryObjective => fieldStory != null ? fieldStory.Objective : null;
 
         public string FormattedTimeRemaining
         {
@@ -107,6 +117,7 @@ namespace JejakAsa
         private void Awake()
         {
             movement = GetComponent<Player_Gerak>();
+            fieldStory = GetComponent<StoryLapangan_Adegan>();
             missionReportArt = Resources.Load<Texture2D>("JejakAsaUI/Generated/MissionReport");
             if (promptPanel == null || promptText == null || dialoguePanel == null
                 || dialogueTitle == null || dialogueBody == null || closeButton == null)
@@ -120,6 +131,9 @@ namespace JejakAsa
             initialSpawnRotation = transform.rotation;
 
             StoryFlow_PengaturAlur.Instance.EnsureLevelSceneSession(gameObject.scene.name);
+            var flow = StoryFlow_PengaturAlur.Instance;
+            storyboardDay = flow.CurrentPhase == DayPhase.DiLevel && flow.Progress.usesCampaignStoryboard
+                ? flow.CurrentLevel : 0;
 
             // Jika dalam alur campaign dan pemain belum mengambil paket di Posko,
             // misi pengantaran dan timer belum dimulai sampai mengambil paket di Posko
@@ -152,7 +166,6 @@ namespace JejakAsa
             if (UI_MenuSesi.InputBlocked)
                 return;
 
-            // Beri jeda agar tombol penutup dialog tidak langsung mengonfirmasi hasil.
             if (isOutcomeOpen)
             {
                 if (Time.frameCount > outcomeOpenedFrame && (Time.unscaledTime - outcomeOpenedTime) >= 0.4f)
@@ -162,6 +175,8 @@ namespace JejakAsa
                     {
                         AcknowledgeOutcome();
                     }
+                    else if (kb != null && kb.digit2Key.wasPressedThisFrame && outcome != MissionOutcome.Success && storyboardDay > 0)
+                        RequestExitAfterFailure();
                 }
                 return;
             }
@@ -178,8 +193,8 @@ namespace JejakAsa
             {
                 if (IsMissionCompleted)
                 {
-                    // U07: Penyerahan ke-3 sah -> Berhasil (tidak boleh ditimpa gagal/parsial)
-                    SetOutcome(MissionOutcome.Success, "Semua 3 paket bantuan berhasil disalurkan tepat waktu!");
+                    // Penyerahan terakhir yang sah selalu menghasilkan sukses.
+                    SetOutcome(MissionOutcome.Success, SuccessMessage);
                 }
                 else if (timeRemaining > 0f)
                 {
@@ -198,7 +213,16 @@ namespace JejakAsa
                 return;
             }
 
+            if (fieldStory != null && fieldStory.OfferInteraction(keyboard != null && keyboard.eKey.wasPressedThisFrame, out string storyPrompt))
+            {
+                CurrentTarget = null;
+                promptText.text = storyPrompt;
+                promptPanel.SetActive(!IsDialogueOpen);
+                return;
+            }
+
             Mission_PenerimaBantuan nearest = FindNearestTarget();
+            promptPanel.SetActive(nearest != null);
             if (!ReferenceEquals(nearest, CurrentTarget))
             {
                 CurrentTarget = nearest;
@@ -251,26 +275,17 @@ namespace JejakAsa
             }
 
             dialogueTitle.text = DialogueTarget.DisplayName;
+            bool wasDelivered = target.IsDelivered;
 
-            // Logika Penyerahan Bansos Otomatis (U04, U05, U06, U07)
-            // U07: Penyerahan sah hanya jika waktu masih tersisa (> 0) dan misi masih InProgress
-            if (DialogueTarget.IsRecipient && !DialogueTarget.IsDelivered && packagesRemaining > 0 && timeRemaining > 0f && outcome == MissionOutcome.InProgress)
-            {
-                DialogueTarget.MarkAsDelivered();
-                packagesRemaining--;
-                deliveredCount++;
-                trust++;
+            bool canDeliver = CanDeliverTo(target);
+            var storyLines = storyboardDay > 0 && (wasDelivered || canDeliver)
+                ? StoryKampanye_Pengantaran.RecipientLines(storyboardDay, target, wasDelivered) : null;
+            if (canDeliver && storyLines != null)
+                pendingDelivery = target;
+            else if (canDeliver)
+                RecordDelivery(target);
 
-                Debug.Log($"[U04/U05/U06/U07] Bansos berhasil diserahkan ke {DialogueTarget.DisplayName}! Paket: {packagesRemaining}/3, Kepercayaan: {trust}/3, Sisa Waktu: {FormattedTimeRemaining}");
-
-                if (IsMissionCompleted)
-                {
-                    SetOutcome(MissionOutcome.Success, "Semua 3 paket bantuan berhasil disalurkan tepat waktu!");
-                    Debug.Log("[U05/U07/U08] SELURUH 3 PENERIMA SELESAI! Misi pengantaran bansos berhasil diselesaikan.");
-                }
-            }
-
-            dialogueLines = DialogueTarget.DialogueLines;
+            dialogueLines = storyLines ?? target.DialogueLines;
             dialogueLineIndex = 0;
             dialogueAdvanceFrame = -1;
             if (dialogueLines != null && dialogueLines.Length > 0)
@@ -318,6 +333,24 @@ namespace JejakAsa
 
         public void OpenOutcome()
         {
+            if (fieldStory != null && fieldStory.InProgress)
+                return;
+
+            if (outcome != MissionOutcome.InProgress && storyboardDay > 0 && !closingStoryPresented)
+            {
+                closingStoryPresented = true;
+                if (outcome == MissionOutcome.Success && fieldStory != null && fieldStory.Begin(this))
+                {
+                    movement.enabled = true;
+                    return;
+                }
+                var lines = outcome == MissionOutcome.Success
+                    ? StoryKampanye_Pengantaran.DeliveryClosing(storyboardDay, encounterSeen)
+                    : StoryData_NaskahKampanye.Get("G07");
+                if (OpenStorySequence(lines))
+                    return;
+            }
+
             isOutcomeOpen = true;
             outcomeOpenedFrame = Time.frameCount;
             outcomeOpenedTime = Time.unscaledTime;
@@ -328,6 +361,12 @@ namespace JejakAsa
             if (promptPanel != null)
                 promptPanel.SetActive(false);
             CurrentTarget = null;
+        }
+
+        private void RequestExitAfterFailure()
+        {
+            var session = FindFirstObjectByType<UI_MenuSesi>();
+            if (session != null) session.ConfirmExitFromOutcome();
         }
 
         private void AcknowledgeOutcome()
@@ -363,7 +402,7 @@ namespace JejakAsa
             var list = new System.Collections.Generic.List<string>();
             foreach (var target in Mission_PenerimaBantuan.Active)
             {
-                if (target != null && target.IsRecipient && target.IsDelivered)
+                if (target != null && target.gameObject.scene == gameObject.scene && target.IsRecipient && target.IsDelivered)
                 {
                     list.Add(target.DisplayName);
                 }
@@ -377,6 +416,7 @@ namespace JejakAsa
         public void StartDeliveryMissionFromPosko()
         {
             lastPremanContactTime = float.NegativeInfinity;
+            encounterSeen = closingStoryPresented = false;
             packagesRemaining = initialPackages;
             deliveredCount = 0;
             trust = 0;
@@ -394,6 +434,8 @@ namespace JejakAsa
         public void ResetMissionSession()
         {
             lastPremanContactTime = float.NegativeInfinity;
+            encounterSeen = closingStoryPresented = false;
+            if (fieldStory != null) fieldStory.ResetSequence();
             packagesRemaining = initialPackages;
             deliveredCount = 0;
             trust = 0;
@@ -401,7 +443,7 @@ namespace JejakAsa
 
             foreach (var target in Mission_PenerimaBantuan.Active)
             {
-                if (target != null)
+                if (target != null && target.gameObject.scene == gameObject.scene)
                 {
                     target.ResetDelivery();
                 }
@@ -434,7 +476,7 @@ namespace JejakAsa
             {
                 if (IsMissionCompleted)
                 {
-                    SetOutcome(MissionOutcome.Success, "Semua 3 paket bantuan berhasil disalurkan tepat waktu!");
+                    SetOutcome(MissionOutcome.Success, SuccessMessage);
                 }
                 else if (deliveredCount > 0)
                 {
@@ -449,29 +491,28 @@ namespace JejakAsa
 
         public bool TryDeliverBansos()
         {
-            // U07: Tolak jika warga bukan penerima, sudah selesai, paket habis, waktu habis, atau misi selesai
-            if (DialogueTarget == null || !DialogueTarget.IsRecipient || DialogueTarget.IsDelivered
-                || packagesRemaining <= 0 || timeRemaining <= 0f || outcome != MissionOutcome.InProgress)
-            {
+            if (!CanDeliverTo(DialogueTarget))
                 return false;
-            }
 
-            DialogueTarget.MarkAsDelivered();
+            RecordDelivery(DialogueTarget);
+            if (dialogueBody != null)
+                dialogueBody.text = DialogueTarget.Dialogue;
+            return true;
+        }
+
+        private bool CanDeliverTo(Mission_PenerimaBantuan target) =>
+            target != null && target.IsRecipient && !target.IsDelivered && packagesRemaining > 0 &&
+            timeRemaining > 0f && outcome == MissionOutcome.InProgress;
+
+        private void RecordDelivery(Mission_PenerimaBantuan target)
+        {
+            target.MarkAsDelivered();
             packagesRemaining--;
             deliveredCount++;
             trust++;
-
-            if (dialogueBody != null)
-            {
-                dialogueBody.text = DialogueTarget.Dialogue;
-            }
-
+            Debug.Log($"Bansos diserahkan ke {target.DisplayName}. Paket tersisa: {packagesRemaining}/{PackageGoal}. Sisa waktu: {FormattedTimeRemaining}");
             if (IsMissionCompleted)
-            {
-                SetOutcome(MissionOutcome.Success, "Semua 3 paket bantuan berhasil disalurkan tepat waktu!");
-            }
-
-            return true;
+                SetOutcome(MissionOutcome.Success, SuccessMessage);
         }
 
         private Mission_PenerimaBantuan FindNearestTarget()
@@ -481,7 +522,7 @@ namespace JejakAsa
             Vector3 origin = transform.position;
             foreach (Mission_PenerimaBantuan candidate in Mission_PenerimaBantuan.Active)
             {
-                if (candidate == null || !candidate.isActiveAndEnabled)
+                if (candidate == null || !candidate.isActiveAndEnabled || candidate.gameObject.scene != gameObject.scene)
                     continue;
                 Vector3 offset = candidate.transform.position - origin;
                 offset.y = 0f;
@@ -497,34 +538,58 @@ namespace JejakAsa
 
         public void OpenSystemDialogue(string title, string body)
         {
+            OpenStorySequence(new[] { new DialogueLine { speaker = title, text = body } });
+        }
+
+        internal bool TryOpenPremanEncounter()
+        {
+            if (storyboardDay == 0 || encounterSeen || IsDialogueOpen || IsMissionEnded)
+                return false;
+            encounterSeen = OpenStorySequence(StoryKampanye_Pengantaran.ChaseDialogue(storyboardDay));
+            return encounterSeen;
+        }
+
+        internal bool OpenStorySequence(DialogueLine[] lines, System.Action onCompleted = null, Transform focus = null)
+        {
             if (dialoguePanel == null || dialogueTitle == null || dialogueBody == null || closeButton == null)
-                return;
+                return false;
 
             DialogueTarget = null;
             CurrentTarget = null;
             isSystemDialogue = true;
-            dialogueLines = null;
+            storyDialogueCompleted = onCompleted;
+            dialogueLines = lines;
+            dialogueLineIndex = 0;
             dialogueAdvanceFrame = -1;
             IsDialogueOpen = true;
-            movementWasEnabled = true;
+            movementWasEnabled = movement != null && movement.enabled;
 
             if (movement != null)
                 movement.enabled = false;
             if (promptPanel != null)
                 promptPanel.SetActive(false);
+            if (focus != null && Camera.main != null)
+            {
+                closingCamera = Camera.main.GetComponent<Camera_IsometrikTetap>();
+                if (closingCamera != null) closingCamera.FocusDialogueOn(focus);
+            }
 
-            dialogueTitle.text = title;
-            dialogueBody.text = body;
+            ShowDialogueLine();
             dialoguePanel.SetActive(true);
             PresentDialogue();
-            closeButton.Select();
+            if (lines.Length > 1 && UnityEngine.EventSystems.EventSystem.current != null)
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+            else
+                closeButton.Select();
+            return true;
         }
 
         private void ShowDialogueLine()
         {
             DialogueLine line = dialogueLines[dialogueLineIndex];
-            dialogueTitle.text = string.IsNullOrEmpty(line.speaker) ? DialogueTarget.DisplayName : line.speaker;
+            dialogueTitle.text = string.IsNullOrEmpty(line.speaker) ? DialogueTarget?.DisplayName : line.speaker;
             dialogueBody.text = line.text;
+            if (storyboardDay > 0) StoryDialog_InteraksiNPC.NotifySpeaker(dialogueTitle.text);
             TMP_Text label = closeButton.GetComponentInChildren<TMP_Text>(true);
             if (label != null && dialogueLines.Length > 1)
                 label.text = dialogueLineIndex + 1 < dialogueLines.Length ? "Lanjut" : "Tutup";
@@ -549,6 +614,12 @@ namespace JejakAsa
             if (!IsDialogueOpen || dialogueAdvanceFrame == Time.frameCount)
                 return;
             dialogueAdvanceFrame = Time.frameCount;
+            if (pendingDelivery != null && (dialogueLines[dialogueLineIndex].handover || dialogueLineIndex + 1 == dialogueLines.Length))
+            {
+                if (CanDeliverTo(pendingDelivery))
+                    RecordDelivery(pendingDelivery);
+                pendingDelivery = null;
+            }
             if (dialogueLines != null && dialogueLineIndex + 1 < dialogueLines.Length)
             {
                 dialogueLineIndex++;
@@ -558,12 +629,21 @@ namespace JejakAsa
             CloseDialogue();
         }
 
-        private void CloseDialogue()
+        private void CloseDialogue() => EndDialogue(true);
+
+        private void EndDialogue(bool showOutcome)
         {
             if (!IsDialogueOpen)
                 return;
             IsDialogueOpen = false;
             isSystemDialogue = false;
+            if (storyboardDay > 0) StoryDialog_InteraksiNPC.NotifySpeaker(null);
+            if (closingCamera != null)
+                closingCamera.FocusDialogueOn(null);
+            closingCamera = null;
+            pendingDelivery = null;
+            var completed = storyDialogueCompleted;
+            storyDialogueCompleted = null;
             if (dialogueLines != null && dialogueLines.Length > 1 && closeButton != null)
             {
                 TMP_Text label = closeButton.GetComponentInChildren<TMP_Text>(true);
@@ -575,20 +655,17 @@ namespace JejakAsa
             if (dialoguePanel != null)
                 dialoguePanel.SetActive(false);
 
-            // U08: Jika misi sudah berakhir saat dialog ditutup, buka layar hasil
-            if (outcome != MissionOutcome.InProgress)
-            {
-                OpenOutcome();
-            }
-            else if (movement != null)
-            {
+            if (movement != null)
                 movement.enabled = movementWasEnabled;
-            }
+            if (!showOutcome) return;
+            completed?.Invoke();
+            if (outcome != MissionOutcome.InProgress)
+                OpenOutcome();
         }
 
         private void OnDisable()
         {
-            CloseDialogue();
+            EndDialogue(false);
             CurrentTarget = null;
             if (promptPanel != null)
                 promptPanel.SetActive(false);
@@ -610,25 +687,36 @@ namespace JejakAsa
             GUI.depth = -100;
             GUI.DrawTexture(new Rect(0, 0, sw, sh), UI_TemaVisual.DimTex);
             bool success = outcome == MissionOutcome.Success;
-            Rect r = new Rect((sw - 620) / 2, (sh - 602) / 2, 620, 602);
+            bool storyFailure = !success && storyboardDay > 0;
+            float panelHeight = storyFailure ? 654 : 602;
+            Rect r = new Rect((sw - 620) / 2, (sh - panelHeight) / 2, 620, panelHeight);
+            string summary = storyboardDay == 0 ? outcomeReason : StoryData_NaskahKampanye.GetText(outcome switch
+            {
+                MissionOutcome.Success => "G08-Berhasil",
+                MissionOutcome.PartialSuccess => "G08-Parsial",
+                _ => "G08-Gagal"
+            });
             UI_TemaVisual.Header(r, "LAPORAN PENGANTARAN / HARI " + StoryFlow_PengaturAlur.Instance.CurrentDay,
-                success ? "Harapan telah sampai." : "Masih ada kesempatan.", outcomeReason, missionReportArt);
+                success ? "Harapan telah sampai." : "Masih ada kesempatan.", summary, missionReportArt);
             GUI.Label(new Rect(r.x + 28, r.y + 210, 564, 27), success ? "MISI SELESAI" : outcome == MissionOutcome.PartialSuccess ? "SEBAGIAN BANTUAN TERANTAR" : "WAKTU PENGANTARAN BERAKHIR", UI_TemaVisual.Eyebrow);
             Rect stats = new Rect(r.x + 28, r.y + 250, 564, 172);
             UI_TemaVisual.Card(stats, true);
             string[] names = { "Bantuan tersalurkan", "Warga terbantu", "Kepercayaan warga", "Sisa waktu" };
-            string[] values = { deliveredCount + " / " + initialPackages + " paket", deliveredCount + " / 3 warga", trust + " / 3", FormattedTimeRemaining };
+            string[] values = { $"{deliveredCount} / {PackageGoal} paket", $"{deliveredCount} / {PackageGoal} warga", $"{trust} / {PackageGoal}", FormattedTimeRemaining };
             for (int i = 0; i < 4; i++)
             {
                 GUI.Label(new Rect(stats.x + 20, stats.y + 14 + 36 * i, 330, 30), names[i], UI_TemaVisual.StatLeftStyle);
                 GUI.Label(new Rect(stats.x + 350, stats.y + 14 + 36 * i, 194, 30), values[i], UI_TemaVisual.StatRightStyle);
             }
-            string recipients = deliveredCount > 0 ? "Terima kasih sudah hadir untuk warga hari ini." : "Susun kembali rute, lalu coba sekali lagi.";
+            string recipients = storyFailure ? StoryData_NaskahKampanye.GetText("G07-Pesan")
+                : deliveredCount > 0 ? "Terima kasih sudah hadir untuk warga hari ini." : "Susun kembali rute, lalu coba sekali lagi.";
             GUI.Label(new Rect(r.x + 28, r.y + 432, 564, 42), recipients, UI_TemaVisual.Small);
             bool returnToPosko = success && StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.DiLevel;
-            string action = returnToPosko ? "Kembali ke posko" : "Coba pengantaran lagi";
+            string action = returnToPosko ? "Kembali ke posko" : "Ulangi Level";
             if (UI_TemaVisual.Button(new Rect(r.x + 28, r.y + 492, 564, 54), action + "    >", UI_TemaVisual.TealBtnStyle)) AcknowledgeOutcome();
-            GUI.Label(new Rect(r.x + 28, r.y + 561, 564, 20), "Enter / Spasi  " + action, UI_TemaVisual.HintStyle);
+            if (storyFailure && UI_TemaVisual.Button(new Rect(r.x + 28, r.y + 556, 564, 44), "2. Kembali ke Menu Utama", UI_TemaVisual.AmberBtnStyle))
+                RequestExitAfterFailure();
+            GUI.Label(new Rect(r.x + 28, r.yMax - 35, 564, 20), "Enter / Spasi  " + action, UI_TemaVisual.HintStyle);
             GUI.matrix = old;
         }
     }

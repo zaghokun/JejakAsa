@@ -27,16 +27,6 @@ namespace JejakAsa
         public static bool PresentationActive => (active != null && active.settingUp) || P05_BayanganAncaman.IsActive;
         public bool IsSettingUp => settingUp;
 
-        private static readonly DialogueLine[] SponsorLines =
-        {
-            new DialogueLine {speaker="Pak Jonathan",text="Vicky? Saya Jonathan. Saya mendapat ceritamu dari warga. Saya menjadi penghubung dengan sponsor yang bersedia menyediakan bantuan untuk program ini."},
-            new DialogueLine {speaker="Vicky",text="Terima kasih, Pak. Saya ingin bantuan sampai ke rumah yang sudah didata warga. Tapi saya belum pernah mengelola program seperti ini."},
-            new DialogueLine {speaker="Pak Jonathan",text="Kita kerjakan bersama. Warga membantu menyusun kebutuhan, sponsor membantu persediaan, dan kita mencatat apa yang masuk serta keluar. Jangan mengambil keputusan untuk warga tanpa berbicara dengan mereka."},
-            new DialogueLine {speaker="Vicky",text="Baik, Pak. Tempat ini bisa kita jadikan posko. Saya akan bertanggung jawab atas pengantarannya."},
-            new DialogueLine {speaker="Bu Rina",text="Kami bisa membantu memastikan alamat dan menyampaikan kalau ada kebutuhan yang berubah."},
-            new DialogueLine {speaker="Pak Jonathan",text="Saya juga akan mendampingimu. Kalau ada masalah di lapangan, laporkan. Kita cari jalan keluar bersama."}
-        };
-
 
         public static PoskoIntroStage GetStage(GameProgressData data)
         {
@@ -99,7 +89,7 @@ namespace JejakAsa
             if (stage == PoskoIntroStage.Sponsor && npc == sceneIntro.jonathan)
             {
                 FaceConversation(npc);
-                npc.OpenSequence(SponsorLines, () => sceneIntro.StartCoroutine(sceneIntro.EstablishPosko()));
+                npc.OpenSequence(StoryData_NaskahKampanye.Get("P03"), () => sceneIntro.StartCoroutine(sceneIntro.EstablishPosko()));
             }
             else if (stage == PoskoIntroStage.Reunion && npc == sceneIntro.ophelia)
             {

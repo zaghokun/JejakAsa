@@ -73,6 +73,7 @@ namespace JejakAsa
                 currentDay = 1,
                 currentLevel = 1,
                 requiresP02Listening = startAtProlog,
+                usesCampaignStoryboard = startAtProlog,
                 poskoPrologueVersion = startAtProlog ? 1 : 0,
                 currentPhase = startAtProlog ? DayPhase.Prolog : DayPhase.RumahPagi
             };
@@ -101,7 +102,7 @@ namespace JejakAsa
             data = new GameProgressData
             {
                 currentDay = level, currentLevel = level, currentPhase = DayPhase.DiLevel,
-                isBriefingDone = true, hasPickedUpBansos = true
+                isBriefingDone = true, hasPickedUpBansos = true, usesCampaignStoryboard = true
             };
             sessionInitialized = true;
             LastSpawnPoint = null;
@@ -134,7 +135,7 @@ namespace JejakAsa
             }
             if (data.currentPhase == DayPhase.Tamat)
             {
-                reason = "Kelima level sudah selesai. Kembali ke menu utama melalui jeda.";
+                reason = "Kelima level sudah selesai.";
                 return false;
             }
 
@@ -183,7 +184,9 @@ namespace JejakAsa
             }
             if (data.currentPhase != DayPhase.PoskoBriefing)
             {
-                reason = "Bukan waktu keberangkatan misi level.";
+                reason = data.usesCampaignStoryboard && data.currentPhase == DayPhase.PoskoLaporan
+                    ? StoryData_NaskahKampanye.GetText("G11-SebelumIstirahat")
+                    : "Bukan waktu keberangkatan misi level.";
                 return false;
             }
 
@@ -243,20 +246,41 @@ namespace JejakAsa
 
         public bool CompleteReport()
         {
-            if (data.currentPhase != DayPhase.PoskoLaporan)
+            if (data.currentPhase != DayPhase.PoskoLaporan ||
+                (data.usesCampaignStoryboard && data.currentDay == 5 && !data.isFinalMeetingDone))
                 return false;
 
             data.isReportDone = true;
             return true;
         }
 
+        internal void CompleteFinalMeeting()
+        {
+            if (data.currentDay == 5 && data.currentPhase == DayPhase.PoskoLaporan)
+                data.isFinalMeetingDone = true;
+        }
+
         public bool CompleteOpheliaTalk()
         {
-            if (data.currentPhase != DayPhase.PoskoLaporan)
+            if (data.currentPhase != DayPhase.PoskoLaporan || (data.usesCampaignStoryboard && !data.isReportDone))
                 return false;
 
             data.isOpheliaTalkDone = true;
             return true;
+        }
+
+        internal void CompletePoskoFarewell()
+        {
+            if (data.currentDay == 5 && data.currentPhase == DayPhase.PoskoLaporan && data.isReportDone && data.isOpheliaTalkDone)
+                data.isPoskoFarewellDone = true;
+        }
+
+        internal void CompleteFamilyTalk()
+        {
+            if (data.currentPhase != DayPhase.RumahMalam)
+                return;
+
+            data.isFamilyTalkDone = true;
         }
 
 
@@ -274,12 +298,19 @@ namespace JejakAsa
             {
                 if (!data.isReportDone)
                 {
-                    reason = "Lapor ke Pak Jonathan sebelum meninggalkan posko!";
+                    reason = data.usesCampaignStoryboard ? StoryData_NaskahKampanye.GetText("G11-SebelumLaporan")
+                        : "Lapor ke Pak Jonathan sebelum meninggalkan posko!";
                     return false;
                 }
                 if (!data.isOpheliaTalkDone)
                 {
-                    reason = "Bicaralah dengan Ophelia sebelum pulang!";
+                    reason = data.usesCampaignStoryboard ? StoryData_NaskahKampanye.GetText("G11-SebelumOphelia")
+                        : "Bicaralah dengan Ophelia sebelum pulang!";
+                    return false;
+                }
+                if (data.usesCampaignStoryboard && data.currentDay == 5 && !data.isPoskoFarewellDone)
+                {
+                    reason = "Pamit kepada Pak Jonathan dan warga sebelum pulang.";
                     return false;
                 }
 
@@ -311,6 +342,12 @@ namespace JejakAsa
                 return false;
             }
 
+            if (data.usesCampaignStoryboard && !data.isFamilyTalkDone)
+            {
+                reason = "Temui Ibu dan Ayah sebelum mengakhiri hari.";
+                return false;
+            }
+
             reason = string.Empty;
             return true;
         }
@@ -327,27 +364,68 @@ namespace JejakAsa
                 return true;
             }
 
-            data.currentDay++;
-            data.currentLevel = data.currentDay;
-            data.ResetDailyFlags();
-            data.currentPhase = DayPhase.RumahPagi;
-
-            OnDayAdvanced?.Invoke(data.currentDay);
-            OnPhaseChanged?.Invoke(data.currentPhase);
+            PrepareTomorrow(data);
+            PublishMorning();
             return true;
         }
 
-        // ─── Sistem Save & Load (3 Slot Manual di Rumah) ─────────────────
+        private static void PrepareTomorrow(GameProgressData progress)
+        {
+            progress.currentDay++;
+            progress.currentLevel = progress.currentDay;
+            progress.ResetDailyFlags();
+            progress.currentPhase = DayPhase.RumahPagi;
+        }
 
-        public bool SaveGame(int slotIndex)
+        private void PublishMorning()
+        {
+            OnDayAdvanced?.Invoke(data.currentDay);
+            OnPhaseChanged?.Invoke(data.currentPhase);
+        }
+
+        public bool SaveGame(int slotIndex) => SaveGame(slotIndex, data);
+
+        private static bool SaveGame(int slotIndex, GameProgressData progress)
         {
             if (slotIndex < 1 || slotIndex > MaxSaveSlots)
                 return false;
 
-            string json = JsonUtility.ToJson(data);
-            PlayerPrefs.SetString(SaveKeyPrefix + slotIndex, json);
-            PlayerPrefs.SetString(SaveKeyPrefix + slotIndex + "_Time", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-            PlayerPrefs.Save();
+            string slotKey = SaveKeyPrefix + slotIndex;
+            string timeKey = slotKey + "_Time";
+            string previous = PlayerPrefs.HasKey(slotKey) ? PlayerPrefs.GetString(slotKey) : null;
+            string previousTime = PlayerPrefs.HasKey(timeKey) ? PlayerPrefs.GetString(timeKey) : null;
+            try
+            {
+                PlayerPrefs.SetString(slotKey, JsonUtility.ToJson(progress));
+                PlayerPrefs.SetString(timeKey, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                PlayerPrefs.Save();
+                return true;
+            }
+            catch (PlayerPrefsException error)
+            {
+                Debug.LogWarning($"Slot {slotIndex} gagal disimpan: {error.Message}");
+                RestorePreference(slotKey, previous);
+                RestorePreference(timeKey, previousTime);
+                return false;
+            }
+        }
+
+        private static void RestorePreference(string key, string value)
+        {
+            if (value == null) PlayerPrefs.DeleteKey(key);
+            else PlayerPrefs.SetString(key, value);
+        }
+
+        internal bool RestAndSave(int slotIndex)
+        {
+            if (data.currentDay >= 5 || !CanRestAndAdvanceDay(out _))
+                return false;
+            var tomorrow = data.Clone();
+            PrepareTomorrow(tomorrow);
+            if (!SaveGame(slotIndex, tomorrow))
+                return false;
+            data = tomorrow;
+            PublishMorning();
             return true;
         }
 
@@ -357,6 +435,8 @@ namespace JejakAsa
                 return false;
 
             data = loaded;
+            if (data.requiresP02Listening)
+                data.usesCampaignStoryboard = true;
             sessionInitialized = true;
             OnPhaseChanged?.Invoke(data.currentPhase);
             return true;

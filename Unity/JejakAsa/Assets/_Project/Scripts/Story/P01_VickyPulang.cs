@@ -6,16 +6,6 @@ namespace JejakAsa
     [DisallowMultipleComponent]
     public sealed class P01_VickyPulang : MonoBehaviour
     {
-        private static readonly DialogueLine[] Lines =
-        {
-            new DialogueLine { speaker = "Vicky", text = "Akhirnya pulang juga. Rasanya gang ini lebih sempit daripada yang kuingat." },
-            new DialogueLine { speaker = "Ibu", text = "Gang-nya tidak mengecil. Kamu saja yang sudah lama tidak pulang." },
-            new DialogueLine { speaker = "Vicky", text = "Bisa jadi, Bu. Bagaimana keadaan warga sekarang?" },
-            new DialogueLine { speaker = "Ibu", text = "Banyak yang sedang berusaha mencukupi kebutuhan sehari-hari. Tetangga juga saling membantu, tapi kadang bantuan yang datang belum sampai ke semua orang yang membutuhkan." },
-            new DialogueLine { speaker = "Vicky", text = "Aku ingin cari tahu apa yang benar-benar mereka perlukan. Aku tidak mau datang lalu asal membagikan sesuatu." },
-            new DialogueLine { speaker = "Ibu", text = "Bagus. Mulai dengan mendengarkan mereka, ya." }
-        };
-
         [SerializeField] private Player_Gerak playerReference;
         [SerializeField] private StoryDialog_InteraksiNPC ibuReference;
         [SerializeField] private UI_TransisiMasukScene fadeReference;
@@ -93,7 +83,7 @@ namespace JejakAsa
             while (StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.Prolog)
             {
                 if (!sequenceStarted && !finishing && ibu.isActiveAndEnabled)
-                    sequenceStarted = ibu.OpenSequence(Lines, CompleteOpening);
+                    sequenceStarted = ibu.OpenSequence(StoryData_NaskahKampanye.Get("P01"), CompleteOpening);
                 if (sequenceStarted && !ibu.IsDialogueOpen)
                     sequenceStarted = false;
                 yield return null;

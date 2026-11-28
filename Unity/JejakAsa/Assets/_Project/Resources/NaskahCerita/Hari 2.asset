@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41c4abacd58ebc2448005cefcbe714ce, type: 3}
+  m_Name: Hari 2
+  m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.StoryData_NaskahKampanye
+  sequences:
+  - name: "L2-01 \u2014 Briefing"
+    id: L2-01
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Hari ini ada empat rumah di sisi lain kampung. Jalur utama lebih cepat, tetapi warga melaporkan ada orang yang mengintimidasi pengantar bantuan."
+    - speaker: "Vicky"
+      text: "Kalau bertemu mereka, saya harus bagaimana?"
+    - speaker: "Pak Jonathan"
+      text: "Jaga jarak dan gunakan jalan lain jika perlu. Dengarkan warga yang mengenal gang ini, lalu laporkan apa yang kamu lihat."
+    - speaker: "Vicky"
+      text: "Saya mengerti. Saya akan mulai dari rumah terdekat."
+  - name: "L2-02 \u2014 Pak Bima"
+    id: L2-02
+    lines:
+    - speaker: "Pak Bima"
+      text: "Ada jalan memutar di sisi kiri. Lebih jauh, tapi warga biasanya lewat sana kalau gang utama dijaga."
+    - speaker: "Vicky"
+      text: "Terima kasih, Pak. Ini paket untuk rumah Bapak."
+      handover: 1
+    - speaker: "Pak Bima"
+      text: "Saya bisa memberitahu tetangga tentang jalur itu juga."
+  - name: "L2-03 \u2014 Bu Lina"
+    id: L2-03
+    lines:
+    - speaker: "Bu Lina"
+      text: "Terima kasih sudah mengantar. Saya sedang menjaga anak, jadi sulit meninggalkan rumah lama-lama."
+    - speaker: "Vicky"
+      text: "Ini paket untuk Ibu. Kalau ada perubahan kebutuhan, Ibu bisa menyampaikannya ke posko lewat warga pendata."
+      handover: 1
+    - speaker: "Bu Lina"
+      text: "Baik. Saya juga bisa membantu menyampaikan kabar kepada keluarga di sebelah."
+  - name: "L2-04 \u2014 Mas Damar"
+    id: L2-04
+    lines:
+    - speaker: "Mas Damar"
+      text: "Saya mendengar posko mulai menerima laporan pengantaran. Bagus kalau catatannya bisa diperiksa bersama."
+    - speaker: "Vicky"
+      text: "Kami masih belajar, Mas. Ini paket untuk rumah Mas Damar."
+      handover: 1
+    - speaker: "Mas Damar"
+      text: "Terima kasih. Nanti saya bantu memberi tahu warga kapan posko buka."
+  - name: "L2-05 \u2014 Tekanan di gang"
+    id: L2-05
+    lines:
+    - speaker: "Preman"
+      text: "Mau lewat sini? Banyak sekali paket yang kamu bawa."
+    - speaker: "Vicky"
+      text: "Paket ini untuk warga yang sudah didata. Saya hanya ingin mengantar."
+    - speaker: "Preman"
+      text: "Jalan ini kami jaga. Kalau mau lewat, urus dulu dengan kami."
+  - name: "L2-06 \u2014 Petunjuk warga"
+    id: L2-06
+    lines:
+    - speaker: "Pak Bima"
+      text: "Kami kenal jalan lain. Kamu bisa lanjutkan pengantaran lewat sisi kiri."
+    - speaker: "Vicky"
+      text: "Terima kasih, Pak. Saya akan mengabari posko setelah selesai."
+  - name: "L2-07 \u2014 Misi selesai"
+    id: L2-07
+    lines:
+    - speaker: "Vicky"
+      text: "Semua paket sudah sampai. Gang ini perlu kita bicarakan bersama di posko."
+  - name: "L2-08 \u2014 Ulang interaksi warga"
+    id: L2-08
+    lines:
+    - speaker: "Warga"
+      text: "Paketnya sudah diterima. Kalau melihat pengantar lain, beri tahu mereka ada jalan memutar."
+  - name: "L2-09 \u2014 Laporan"
+    id: L2-09
+    lines:
+    - speaker: "Vicky"
+      text: "Semua sampai, Pak. Tapi ada orang yang menghalangi gang. Warga membantu menunjukkan pilihan jalan."
+    - speaker: "Pak Jonathan"
+      text: "Terima kasih sudah melaporkan. Saya akan mencatat lokasinya dan berbicara dengan warga setempat."
+    - speaker: "Vicky"
+      text: "Mereka menyebut orang bernama Deddy. Saya belum tahu apa perannya."
+    - speaker: "Pak Jonathan"
+      text: "Jangan membuat kesimpulan sebelum kita punya informasi. Yang penting, warga bisa menyampaikan kejadian dengan aman."
+  - name: "L2-10 \u2014 Ophelia"
+    id: L2-10
+    lines:
+    - speaker: "Ophelia"
+      text: "Aku dengar perjalananmu lebih ramai hari ini."
+    - speaker: "Vicky"
+      text: "Ya. Aku sempat berpikir harus mengurus semuanya sendiri. Untung warga tahu jalan lain."
+    - speaker: "Ophelia"
+      text: "Dulu kamu juga begitu. Kalau layang-layang tersangkut, kamu memanjat dulu baru bertanya."
+    - speaker: "Vicky"
+      text: "Dan kamu yang mencari tangga."
+    - speaker: "Ophelia"
+      text: "Setidaknya sekarang kamu bertanya lebih cepat."
+  - name: "L2-11 \u2014 Di rumah"
+    id: L2-11
+    lines:
+    - speaker: "Ibu"
+      text: "Kamu kelihatan lelah. Misi hari ini sulit?"
+    - speaker: "Vicky"
+      text: "Ada gang yang dijaga orang-orang. Warga membantu kami mencari jalan lain."
+    - speaker: "Ibu"
+      text: "Dengarkan mereka dan jaga dirimu. Besok tetap ada waktu untuk melanjutkan."
+  - name: "L2-12 \u2014 Istirahat"
+    id: L2-12
+    lines:
+    - speaker: "Vicky"
+      text: "Besok aku harus kembali ke posko. Aku istirahat dulu."
+  - name: "L2-14 \u2014 Bu Yuni"
+    id: L2-14
+    lines:
+    - speaker: "Bu Yuni"
+      text: "Terima kasih, Vik. Sejak hujan tadi, saya belum berani keluar. Lewat sisi gang yang kering kalau kembali nanti."

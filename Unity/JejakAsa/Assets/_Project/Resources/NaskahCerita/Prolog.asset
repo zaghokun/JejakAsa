@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41c4abacd58ebc2448005cefcbe714ce, type: 3}
+  m_Name: Prolog
+  m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.StoryData_NaskahKampanye
+  sequences:
+  - name: "P01 \u2014 Vicky pulang"
+    id: P01
+    lines:
+    - speaker: "Vicky"
+      text: "Akhirnya pulang juga. Rasanya gang ini lebih sempit daripada yang kuingat."
+    - speaker: "Ibu"
+      text: "Gang-nya tidak mengecil. Kamu saja yang sudah lama tidak pulang."
+    - speaker: "Vicky"
+      text: "Bisa jadi, Bu. Bagaimana keadaan warga sekarang?"
+    - speaker: "Ibu"
+      text: "Banyak yang sedang berusaha mencukupi kebutuhan sehari-hari. Tetangga juga saling membantu, tapi kadang bantuan yang datang belum sampai ke semua orang yang membutuhkan."
+    - speaker: "Vicky"
+      text: "Aku ingin cari tahu apa yang benar-benar mereka perlukan. Aku tidak mau datang lalu asal membagikan sesuatu."
+    - speaker: "Ibu"
+      text: "Bagus. Mulai dengan mendengarkan mereka, ya."
+  - name: "P02 \u2014 Mendengarkan warga"
+    id: P02
+    lines:
+    - speaker: "Vicky"
+      text: "Bu, saya Vicky. Saya baru pulang ke sini. Apa ada yang bisa saya bantu?"
+    - speaker: "Bu Rina"
+      text: "Kami sedang mendata kebutuhan beberapa rumah. Ada yang sulit keluar, ada juga yang lebih butuh bahan pokok daripada barang lain."
+    - speaker: "Vicky"
+      text: "Boleh saya ikut mendata dan mengantar?"
+    - speaker: "Bu Rina"
+      text: "Boleh. Tapi mari kita cocokkan dulu dengan warga lain, supaya pembagiannya jelas dan tidak ada rumah yang terlewat."
+    - speaker: "Vicky"
+      text: "Setuju, Bu. Kita buat catatan yang bisa diperiksa bersama."
+  - name: "P02-Ulang \u2014 Bu Rina setelah P02"
+    id: P02-Ulang
+    lines:
+    - speaker: "Bu Rina"
+      text: "Catatannya bisa kita periksa bersama. Kalau kebutuhan berubah, warga akan menyampaikannya."
+  - name: "P03 \u2014 Sponsor dan posko"
+    id: P03
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Vicky? Saya Jonathan. Saya mendapat ceritamu dari warga. Saya menjadi penghubung dengan sponsor yang bersedia menyediakan bantuan untuk program ini."
+    - speaker: "Vicky"
+      text: "Terima kasih, Pak. Saya ingin bantuan sampai ke rumah yang sudah didata warga. Tapi saya belum pernah mengelola program seperti ini."
+    - speaker: "Pak Jonathan"
+      text: "Kita kerjakan bersama. Warga membantu menyusun kebutuhan, sponsor membantu persediaan, dan kita mencatat apa yang masuk serta keluar. Jangan mengambil keputusan untuk warga tanpa berbicara dengan mereka."
+    - speaker: "Vicky"
+      text: "Baik, Pak. Tempat ini bisa kita jadikan posko. Saya akan bertanggung jawab atas pengantarannya."
+    - speaker: "Bu Rina"
+      text: "Kami bisa membantu memastikan alamat dan menyampaikan kalau ada kebutuhan yang berubah."
+    - speaker: "Pak Jonathan"
+      text: "Saya juga akan mendampingimu. Kalau ada masalah di lapangan, laporkan. Kita cari jalan keluar bersama."
+  - name: "P04 \u2014 Pertemuan kembali"
+    id: P04
+    lines:
+    - speaker: "Ophelia"
+      text: "Jadi benar kamu pulang. Aku kira setelah lulus kamu bakal lupa jalan ke kampung."
+    - speaker: "Vicky"
+      text: "Jalan ke kampung masih ingat. Jalan ke rumahmu saja yang hampir salah belok."
+    - speaker: "Ophelia"
+      text: "Padahal dulu kamu yang paling sering mengajak main di gang ini."
+    - speaker: "Vicky"
+      text: "Hai, Ophelia. Senang bertemu lagi."
+    - speaker: "Ophelia"
+      text: "Aku juga senang. Aku sering membantu warga menyampaikan kabar ke posko. Kalau kamu mau bekerja di sini, bersiaplah mendengar banyak cerita."
+    - speaker: "Vicky"
+      text: "Justru itu yang kubutuhkan. Semoga aku tidak merepotkanmu."
+    - speaker: "Ophelia"
+      text: "Belum tentu. Kita lihat setelah hari pertamamu."
+  - name: "P05A \u2014 Bayangan ancaman \u2014 Gang Deddy"
+    id: P05A
+    lines:
+    - speaker: "Mr. Deddy"
+      text: "Posko baru? Kalau mereka mulai melewati gang itu, orang-orang akan lupa siapa yang selama ini mengatur jalan di sini."
+    - speaker: "Anak buah"
+      text: "Mau kami hentikan sekarang, Pak?"
+    - speaker: "Mr. Deddy"
+      text: "Awasi dulu. Aku ingin tahu seberapa jauh mereka berani melangkah."
+  - name: "P05B \u2014 Bayangan ancaman \u2014 Ruang Gas Oke"
+    id: P05B
+    lines:
+    - speaker: "Mr. Gas Oke"
+      text: "Program bantuan tanpa kendaliku? Menarik. Biarkan mereka mulai. Nanti kita bicarakan siapa yang berhak menentukan jalurnya."

@@ -35,6 +35,7 @@ namespace JejakAsa
         public bool isPoskoEstablished;
         public bool isOpheliaReunionDone;
         public bool isThreatForeshadowDone;
+        public bool usesCampaignStoryboard;
 
         // Flag aktivitas harian
         public bool isBriefingDone;
@@ -42,6 +43,9 @@ namespace JejakAsa
         public bool isLevelCompleted;
         public bool isReportDone;
         public bool isOpheliaTalkDone;
+        public bool isFinalMeetingDone;
+        public bool isPoskoFarewellDone;
+        public bool isFamilyTalkDone;
         public bool hasClaimedReward;
 
         // Legacy save fields are retained without gameplay effects.
@@ -64,6 +68,9 @@ namespace JejakAsa
             isLevelCompleted = false;
             isReportDone = false;
             isOpheliaTalkDone = false;
+            isFinalMeetingDone = false;
+            isPoskoFarewellDone = false;
+            isFamilyTalkDone = false;
         }
     }
 

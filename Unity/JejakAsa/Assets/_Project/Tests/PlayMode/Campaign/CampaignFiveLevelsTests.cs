@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Linq;
 using JejakAsa;
 using NUnit.Framework;
 using UnityEngine;
@@ -39,7 +40,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
     }
 
     [UnityTest]
-    public IEnumerator AllFiveLevelsHaveReachableRecipients()
+    public IEnumerator AllFiveLevelsHaveUniqueRecipientsAndResetDeliveries()
     {
         var flow = StoryFlow_PengaturAlur.Instance;
         var previous = flow.Progress.Clone();
@@ -57,57 +58,16 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                 string scene = level == 1 ? "Kampung" : $"Kampung_L{level}";
                 yield return SceneManager.LoadSceneAsync($"Assets/_Project/Scenes/{scene}.unity", LoadSceneMode.Single);
                 var delivery = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
-                Vector3 spawn = delivery.transform.position;
-                var residents = Object.FindObjectsByType<Mission_PenerimaBantuan>(FindObjectsSortMode.None);
-                int count = 0;
-                foreach (var resident in residents)
-                {
-                    if (!resident.IsRecipient) continue;
-                    var controller = delivery.GetComponent<CharacterController>();
-                    controller.enabled = false;
-                    delivery.transform.position = spawn;
-                    controller.enabled = true;
-                    Physics.SyncTransforms();
-                    yield return null;
-                    if (level == 1)
-                    {
-                        yield return Level1DryRoute(delivery.transform,resident.transform.position.x);
-                        Vector3 approach = resident.transform.position-delivery.transform.position; approach.y=0;
-                        Assert.That(approach.magnitude,Is.LessThan(1.8f),resident.name);
-                        count++;
-                        continue;
-                    }
-                    if (level == 2)
-                    {
-                        yield return Level2BridgeAndDryRoute(delivery.transform, resident.transform.position.x);
-                        Vector3 approach = resident.transform.position - delivery.transform.position; approach.y = 0;
-                        Assert.That(approach.magnitude, Is.LessThan(1.8f), resident.name);
-                        count++;
-                        continue;
-                    }
-                    if (level == 3)
-                    {
-                        yield return Level3BlockadeRoute(delivery.transform, resident.transform.position.x);
-                        Vector3 approach = resident.transform.position - delivery.transform.position; approach.y = 0;
-                        Assert.That(approach.magnitude, Is.LessThan(1.8f), resident.name);
-                        count++;
-                        continue;
-                    }
-                    if (level == 4)
-                    {
-                        yield return Level4StealthBridgeRoute(delivery.transform, resident.transform.position.x);
-                        Vector3 approach = resident.transform.position - delivery.transform.position; approach.y = 0;
-                        Assert.That(approach.magnitude, Is.LessThan(1.8f), resident.name);
-                        count++;
-                        continue;
-                    }
-                    yield return Level5CrisisRoute(delivery.transform, resident.transform.position.x);
-                    Vector3 delta = resident.transform.position - delivery.transform.position;
-                    delta.y = 0f;
-                    Assert.That(delta.magnitude, Is.LessThan(1.8f), $"{scene}: {resident.name}");
-                    count++;
-                }
-                Assert.That(count, Is.EqualTo(3));
+                var recipients = Object.FindObjectsByType<Mission_PenerimaBantuan>(FindObjectsSortMode.None)
+                    .Where(resident => resident.IsRecipient).ToArray();
+                int expected = level + 2;
+                Assert.That(recipients, Has.Length.EqualTo(expected), scene);
+                Assert.That(recipients.Select(resident => resident.RecipientId).Distinct().Count(), Is.EqualTo(expected), scene);
+                Assert.That(delivery.PackagesRemaining, Is.EqualTo(expected), scene);
+                recipients[0].MarkAsDelivered();
+                delivery.ResetMissionSession();
+                Assert.That(recipients.Any(resident => resident.IsDelivered), Is.False, scene);
+                Assert.That(delivery.PackagesRemaining, Is.EqualTo(expected), scene);
             }
         }
         finally
@@ -138,17 +98,6 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
         finally{flow.SetStateForTesting(previous);flow.LastSpawnPoint=previousSpawn;}
     }
 
-    private IEnumerator Level1DryRoute(Transform player,float recipientX)
-    {
-        yield return WalkTo(player,new Vector2(-12,-2.4f));
-        if(recipientX < -6) yield break;
-        foreach(var point in new[]{new Vector2(-16.8f,-2.4f),new Vector2(-16.8f,7.5f),new Vector2(-9.4f,7.5f),new Vector2(-9.4f,16.6f),new Vector2(-5.6f,16.6f),new Vector2(-5.6f,4.8f),new Vector2(-.5f,4.8f)})
-            yield return WalkTo(player,point);
-        if(recipientX < 6) yield break;
-        foreach(var point in new[]{new Vector2(-3.7f,4.7f),new Vector2(-3.7f,12),new Vector2(5.5f,12),new Vector2(5.5f,16.6f),new Vector2(17.3f,16.6f),new Vector2(17.3f,4.3f),new Vector2(13.0f,4.3f)})
-            yield return WalkTo(player,point);
-    }
-
     [UnityTest]
     public IEnumerator Level2BridgeRouteDeliversAllPackagesWithinItsConfiguredBudget()
     {
@@ -163,33 +112,20 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             yield return WalkTo(delivery.transform, new Vector2(-14f, -3.5f));
             yield return WalkTo(delivery.transform, new Vector2(-14f, 0.3f));
             yield return Press(Key.E); yield return Press(Key.Enter);
-            foreach (var point in new[] { new Vector2(-14f, -3.5f), new Vector2(-10f, -3.5f), new Vector2(-10f, 5.2f), new Vector2(2f, 5.2f) })
+            foreach (var point in new[] { new Vector2(-14f, -3.5f), new Vector2(-10f, -3.5f), new Vector2(-10f, 5.2f), new Vector2(-6f, 5.2f) })
                 yield return WalkTo(delivery.transform, point);
+            yield return Press(Key.E); yield return Press(Key.Enter); // Bu Yuni
+            yield return WalkTo(delivery.transform, new Vector2(2f, 5.2f));
             yield return Press(Key.E); yield return Press(Key.Enter);
             foreach (var point in new[] { new Vector2(8.2f, 5.2f), new Vector2(8.2f, 2.5f), new Vector2(13f, 2.5f) })
                 yield return WalkTo(delivery.transform, point);
             yield return Press(Key.E); yield return Press(Key.Enter);
-            Assert.That(delivery.DeliveredCount, Is.EqualTo(3));
+            Assert.That(delivery.DeliveredCount, Is.EqualTo(4));
             Assert.That(delivery.Outcome, Is.EqualTo(MissionOutcome.Success));
             Assert.That(delivery.TimeRemaining, Is.GreaterThan(0f));
+            Debug.Log($"[Kalibrasi Kampung] Level {flow.CurrentLevel}: sisa {delivery.TimeRemaining:F2}s dari {Mission_RencanaWilayah.TimeLimit(flow.CurrentLevel)}s.");
         }
         finally { flow.SetStateForTesting(previous); flow.LastSpawnPoint = previousSpawn; }
-    }
-
-    private IEnumerator Level2BridgeAndDryRoute(Transform player, float recipientX)
-    {
-        yield return WalkTo(player, new Vector2(-12f, -3.5f));
-        if (recipientX < -6f)
-        {
-            yield return WalkTo(player, new Vector2(-14f, -3.5f));
-            yield return WalkTo(player, new Vector2(-14f, 0.3f));
-            yield break;
-        }
-        foreach (var point in new[] { new Vector2(-10f, -3.5f), new Vector2(-10f, 5.2f), new Vector2(2f, 5.2f) })
-            yield return WalkTo(player, point);
-        if (recipientX < 6f) yield break;
-        foreach (var point in new[] { new Vector2(8.2f, 5.2f), new Vector2(8.2f, 2.5f), new Vector2(13f, 2.5f) })
-            yield return WalkTo(player, point);
     }
 
     [UnityTest]
@@ -202,32 +138,25 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             flow.LastSpawnPoint = null;
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Kampung_L3.unity");
             var delivery = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
-            foreach (var point in new[] { new Vector2(-13.2f, -3.8f), new Vector2(-13.2f, 1.7f), new Vector2(-9.5f, 1.7f), new Vector2(-9.5f, 4.8f), new Vector2(-10.8f, 4.8f) })
+            yield return WalkTo(delivery.transform, new Vector2(-13.2f, -3.8f));
+            yield return Press(Key.E); yield return Press(Key.Enter); // Pak Idris
+            foreach (var point in new[] { new Vector2(-13.2f, 1.7f), new Vector2(-9.5f, 1.7f), new Vector2(-9.5f, 4.8f), new Vector2(-10.8f, 4.8f) })
                 yield return WalkTo(delivery.transform, point);
             yield return Press(Key.E); yield return Press(Key.Enter);
-            foreach (var point in new[] { new Vector2(-8.5f, 5.8f), new Vector2(-2.5f, 6.2f), new Vector2(3.0f, 6.2f) })
+            foreach (var point in new[] { new Vector2(-8.5f, 5.8f), new Vector2(-5.5f, 6.2f) })
                 yield return WalkTo(delivery.transform, point);
+            yield return Press(Key.E); yield return Press(Key.Enter); // Bu Mira
+            yield return WalkTo(delivery.transform, new Vector2(3f, 6.2f));
             yield return Press(Key.E); yield return Press(Key.Enter);
             foreach (var point in new[] { new Vector2(10.4f, 6.2f), new Vector2(10.4f, 2.8f), new Vector2(13.2f, 2.8f) })
                 yield return WalkTo(delivery.transform, point);
             yield return Press(Key.E); yield return Press(Key.Enter);
-            Assert.That(delivery.DeliveredCount, Is.EqualTo(3));
+            Assert.That(delivery.DeliveredCount, Is.EqualTo(5));
             Assert.That(delivery.Outcome, Is.EqualTo(MissionOutcome.Success));
             Assert.That(delivery.TimeRemaining, Is.GreaterThan(0f));
+            Debug.Log($"[Kalibrasi Kampung] Level {flow.CurrentLevel}: sisa {delivery.TimeRemaining:F2}s dari {Mission_RencanaWilayah.TimeLimit(flow.CurrentLevel)}s.");
         }
         finally { flow.SetStateForTesting(previous); flow.LastSpawnPoint = previousSpawn; }
-    }
-
-    private IEnumerator Level3BlockadeRoute(Transform player, float recipientX)
-    {
-        foreach (var point in new[] { new Vector2(-13.2f, -3.8f), new Vector2(-13.2f, 1.7f), new Vector2(-9.5f, 1.7f), new Vector2(-9.5f, 4.8f), new Vector2(-10.8f, 4.8f) })
-            yield return WalkTo(player, point);
-        if (recipientX < -6f) yield break;
-        foreach (var point in new[] { new Vector2(-8.5f, 5.8f), new Vector2(-2.5f, 6.2f), new Vector2(3.0f, 6.2f) })
-            yield return WalkTo(player, point);
-        if (recipientX < 8f) yield break;
-        foreach (var point in new[] { new Vector2(10.4f, 6.2f), new Vector2(10.4f, 2.8f), new Vector2(13.2f, 2.8f) })
-            yield return WalkTo(player, point);
     }
 
     [UnityTest]
@@ -240,46 +169,34 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             flow.LastSpawnPoint = null;
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Kampung_L4.unity");
             var delivery = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
+            yield return WalkTo(delivery.transform, new Vector2(-12.2f, -4.6f));
+            yield return Press(Key.E); yield return Press(Key.Enter); // Pak Hasan
             foreach (var point in new[] { new Vector2(-12.2f, -3.5f), new Vector2(-15.0f, -3.5f), new Vector2(-15.0f, -0.6f) })
                 yield return WalkTo(delivery.transform, point);
             yield return Press(Key.E); yield return Press(Key.Enter);
             foreach (var point in new[] { new Vector2(-15.0f, -3.5f), new Vector2(-7.4f, -3.5f), new Vector2(-7.4f, -0.2f) })
                 yield return WalkTo(delivery.transform, point);
             yield return WaitForSafeTimedHazard("Korslet_Utara_Barat");
-            foreach (var point in new[] { new Vector2(-7.4f, 1.6f), new Vector2(-7.6f, 4.5f), new Vector2(-7.6f, 6.7f), new Vector2(-4.8f, 6.7f), new Vector2(-2.0f, 6.4f) })
+            foreach (var point in new[] { new Vector2(-7.4f, 1.6f), new Vector2(-7.6f, 4.5f) })
+                yield return WalkTo(delivery.transform, point);
+            yield return Press(Key.E); yield return Press(Key.Enter); // Bu Rini
+            foreach (var point in new[] { new Vector2(-7.6f, 6.7f), new Vector2(-4.8f, 6.7f), new Vector2(-2.0f, 6.4f) })
                 yield return WalkTo(delivery.transform, point);
             yield return Press(Key.E); yield return Press(Key.Enter);
             yield return WalkTo(delivery.transform, new Vector2(2.4f, 6.4f));
             yield return WaitForSafeTimedHazard("Korslet_Utara_Timur");
-            foreach (var point in new[] { new Vector2(4.8f, 6.4f), new Vector2(8.4f, 6.4f), new Vector2(8.4f, 3.5f), new Vector2(14.2f, 3.5f), new Vector2(14.2f, 6.0f), new Vector2(12.0f, 6.0f) })
+            foreach (var point in new[] { new Vector2(4.8f, 6.4f), new Vector2(7.2f, 6.4f) })
+                yield return WalkTo(delivery.transform, point);
+            yield return Press(Key.E); yield return Press(Key.Enter); // Mas Aldi
+            foreach (var point in new[] { new Vector2(8.4f, 6.4f), new Vector2(8.4f, 3.5f), new Vector2(14.2f, 3.5f), new Vector2(14.2f, 5.3f), new Vector2(12f, 5.3f) })
                 yield return WalkTo(delivery.transform, point);
             yield return Press(Key.E); yield return Press(Key.Enter);
-            Assert.That(delivery.DeliveredCount, Is.EqualTo(3));
+            Assert.That(delivery.DeliveredCount, Is.EqualTo(6));
             Assert.That(delivery.Outcome, Is.EqualTo(MissionOutcome.Success));
             Assert.That(delivery.TimeRemaining, Is.GreaterThan(0f));
+            Debug.Log($"[Kalibrasi Kampung] Level {flow.CurrentLevel}: sisa {delivery.TimeRemaining:F2}s dari {Mission_RencanaWilayah.TimeLimit(flow.CurrentLevel)}s.");
         }
         finally { flow.SetStateForTesting(previous); flow.LastSpawnPoint = previousSpawn; }
-    }
-
-    private IEnumerator Level4StealthBridgeRoute(Transform player, float recipientX)
-    {
-        yield return WalkTo(player, new Vector2(-12.2f, -3.5f));
-        if (recipientX < -8f)
-        {
-            yield return WalkTo(player, new Vector2(-15.0f, -3.5f));
-            yield return WalkTo(player, new Vector2(-15.0f, -0.6f));
-            yield break;
-        }
-        foreach (var point in new[] { new Vector2(-7.4f, -3.5f), new Vector2(-7.4f, -0.2f) })
-            yield return WalkTo(player, point);
-        yield return WaitForSafeTimedHazard("Korslet_Utara_Barat");
-        foreach (var point in new[] { new Vector2(-7.4f, 1.6f), new Vector2(-7.6f, 4.5f), new Vector2(-7.6f, 6.7f), new Vector2(-4.8f, 6.7f), new Vector2(-2.0f, 6.4f) })
-            yield return WalkTo(player, point);
-        if (recipientX < 4f) yield break;
-        yield return WalkTo(player, new Vector2(2.4f, 6.4f));
-        yield return WaitForSafeTimedHazard("Korslet_Utara_Timur");
-        foreach (var point in new[] { new Vector2(4.8f, 6.4f), new Vector2(8.4f, 6.4f), new Vector2(8.4f, 3.5f), new Vector2(14.2f, 3.5f), new Vector2(14.2f, 6.0f), new Vector2(12.0f, 6.0f) })
-            yield return WalkTo(player, point);
     }
 
     [UnityTest]
@@ -293,47 +210,35 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Kampung_L5.unity");
             var delivery = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
             yield return WalkTo(delivery.transform, new Vector2(-12.0f, -4.2f));
+            yield return Press(Key.E); yield return Press(Key.Enter); // Bu Aminah
             yield return WaitForSafeTimedHazard("KebocoranGas_Barat");
-            foreach (var point in new[] { new Vector2(-12.0f, -2.0f), new Vector2(-12.0f, 1.5f), new Vector2(-12.0f, 4.5f) })
+            foreach (var point in new[] { new Vector2(-12.0f, -2.0f), new Vector2(-12.0f, 1.5f) })
                 yield return WalkTo(delivery.transform, point);
+            yield return Press(Key.E); yield return Press(Key.Enter); // Pak Yusuf
+            yield return WalkTo(delivery.transform, new Vector2(-12f, 4.5f));
             yield return Press(Key.E); yield return Press(Key.Enter);
             foreach (var point in new[] { new Vector2(-8.6f, 4.5f), new Vector2(-8.6f, -2.4f), new Vector2(0.0f, -2.4f) })
                 yield return WalkTo(delivery.transform, point);
+            yield return Press(Key.E); yield return Press(Key.Enter); // Bu Sinta
             yield return WaitForSafeTimedHazard("Korslet_Tengah");
-            foreach (var point in new[] { new Vector2(0.0f, 2.0f), new Vector2(2.0f, 2.0f) })
+            foreach (var point in new[] { new Vector2(0f, 1.35f), new Vector2(2f, 1.35f) })
                 yield return WalkTo(delivery.transform, point);
             yield return Press(Key.E); yield return Press(Key.Enter);
-            foreach (var point in new[] { new Vector2(7.6f, 2.0f), new Vector2(7.6f, -2.4f) })
+            foreach (var point in new[] { new Vector2(7.6f, 1.35f), new Vector2(7.6f, -2.4f) })
                 yield return WalkTo(delivery.transform, point);
             yield return WaitForSafeTimedHazard("KebocoranGas_Timur");
-            foreach (var point in new[] { new Vector2(9.8f, -2.4f), new Vector2(12.6f, -2.4f), new Vector2(12.6f, 4.0f), new Vector2(14.2f, 4.0f), new Vector2(14.2f, 6.4f), new Vector2(14.0f, 6.4f) })
+            foreach (var point in new[] { new Vector2(9.8f, -2.4f), new Vector2(10.05f, -2.4f) })
+                yield return WalkTo(delivery.transform, point);
+            yield return Press(Key.E); yield return Press(Key.Enter); // Pak Fajar
+            foreach (var point in new[] { new Vector2(10.05f, -3.7f), new Vector2(12.6f, -3.7f), new Vector2(12.6f, 4.0f), new Vector2(14.2f, 4.0f), new Vector2(14.2f, 6.4f), new Vector2(14.0f, 6.4f) })
                 yield return WalkTo(delivery.transform, point);
             yield return Press(Key.E); yield return Press(Key.Enter);
-            Assert.That(delivery.DeliveredCount, Is.EqualTo(3));
+            Assert.That(delivery.DeliveredCount, Is.EqualTo(7));
             Assert.That(delivery.Outcome, Is.EqualTo(MissionOutcome.Success));
             Assert.That(delivery.TimeRemaining, Is.GreaterThan(0f));
+            Debug.Log($"[Kalibrasi Kampung] Level {flow.CurrentLevel}: sisa {delivery.TimeRemaining:F2}s dari {Mission_RencanaWilayah.TimeLimit(flow.CurrentLevel)}s.");
         }
         finally { flow.SetStateForTesting(previous); flow.LastSpawnPoint = previousSpawn; }
-    }
-
-    private IEnumerator Level5CrisisRoute(Transform player, float recipientX)
-    {
-        yield return WalkTo(player, new Vector2(-12.0f, -4.2f));
-        yield return WaitForSafeTimedHazard("KebocoranGas_Barat");
-        foreach (var point in new[] { new Vector2(-12.0f, -2.0f), new Vector2(-12.0f, 1.5f), new Vector2(-12.0f, 4.5f) })
-            yield return WalkTo(player, point);
-        if (recipientX < -5f) yield break;
-        foreach (var point in new[] { new Vector2(-8.6f, 4.5f), new Vector2(-8.6f, -2.4f), new Vector2(0.0f, -2.4f) })
-            yield return WalkTo(player, point);
-        yield return WaitForSafeTimedHazard("Korslet_Tengah");
-        foreach (var point in new[] { new Vector2(0.0f, 2.0f), new Vector2(2.0f, 2.0f) })
-            yield return WalkTo(player, point);
-        if (recipientX < 8f) yield break;
-        foreach (var point in new[] { new Vector2(7.6f, 2.0f), new Vector2(7.6f, -2.4f) })
-            yield return WalkTo(player, point);
-        yield return WaitForSafeTimedHazard("KebocoranGas_Timur");
-        foreach (var point in new[] { new Vector2(9.8f, -2.4f), new Vector2(12.6f, -2.4f), new Vector2(12.6f, 4.0f), new Vector2(14.2f, 4.0f), new Vector2(14.2f, 6.4f), new Vector2(14.0f, 6.4f) })
-            yield return WalkTo(player, point);
     }
 
     private IEnumerator WaitForSafeTimedHazard(string hazardName)
@@ -373,15 +278,22 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
         var flow = StoryFlow_PengaturAlur.Instance;
         var previous = flow.Progress.Clone();
         string previousSpawn = flow.LastSpawnPoint;
+        const string saveKey = "JejakAsa_SaveSlot_3";
+        string previousSave = PlayerPrefs.HasKey(saveKey) ? PlayerPrefs.GetString(saveKey) : null;
+        string previousSaveTime = PlayerPrefs.HasKey(saveKey + "_Time") ? PlayerPrefs.GetString(saveKey + "_Time") : null;
+        StoryFlow_PengaturAlur.DeleteSave(3);
         try
         {
-            flow.StartNewCampaign();
-            flow.LastSpawnPoint = null;
+            yield return PlayPrologue(flow);
             for (int day = 1; day <= 5; day++)
             {
                 Assert.That(flow.CurrentDay, Is.EqualTo(day));
-                Assert.That(flow.GoToPoskoFromHome(), Is.True);
-                yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Posko.unity", LoadSceneMode.Single);
+                if (day > 1)
+                {
+                    Object.FindFirstObjectByType<Interaction_Rumah>().TryExitToPosko();
+                    yield return Until(() => SceneManager.GetActiveScene().name == "Posko", 6f);
+                }
+                Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.PoskoBriefing));
                 var npcs = Object.FindObjectsByType<StoryDialog_InteraksiNPC>(FindObjectsSortMode.None);
                 var jonathan = System.Array.Find(npcs, n => n.npcType == StoryNpcType.Jonathan);
                 var ophelia = System.Array.Find(npcs, n => n.npcType == StoryNpcType.Ophelia);
@@ -389,7 +301,8 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                 MoveNear(player, jonathan.transform.position);
                 yield return null;
                 yield return Press(Key.E);
-                yield return Press(Key.Enter);
+                Assert.That(flow.Progress.isBriefingDone, Is.False, "The briefing must finish before supplies unlock.");
+                yield return FinishNpcDialogue(jonathan);
                 Assert.That(flow.Progress.isBriefingDone, Is.True);
                 var packages = Object.FindFirstObjectByType<Interaction_AmbilPaketPosko>();
                 MoveNear(player, packages.transform.position);
@@ -400,23 +313,55 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                 yield return null;
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(day == 1 ? "Kampung" : $"Kampung_L{day}"));
                 var delivery = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
-                Assert.That(delivery.PackagesRemaining, Is.EqualTo(3));
+                Assert.That(delivery.PackagesRemaining, Is.EqualTo(day + 2));
                 yield return null;
 
-                var residents = Object.FindObjectsByType<Mission_PenerimaBantuan>(FindObjectsSortMode.None);
+                var residents = Object.FindObjectsByType<Mission_PenerimaBantuan>(FindObjectsSortMode.None)
+                    .OrderBy(resident => resident.RecipientId);
                 int count = 0;
                 foreach (var resident in residents)
                 {
                     if (!resident.IsRecipient) continue;
                     MoveNear(delivery.transform, resident.transform.position);
                     yield return null;
+                    yield return FinishDeliveryDialogue(delivery);
                     yield return Press(Key.E);
+                    Assert.That(resident.IsDelivered, Is.False, "The introduction comes before handover.");
+                    yield return FinishDeliveryDialogue(delivery);
                     Assert.That(resident.IsDelivered, Is.True, resident.name);
-                    yield return Press(Key.Enter);
                     count++;
                 }
-                Assert.That(count, Is.EqualTo(3));
+                Assert.That(count, Is.EqualTo(day + 2));
                 Assert.That(delivery.Outcome, Is.EqualTo(MissionOutcome.Success));
+                if (day == 3 || day == 5)
+                {
+                    var encounters = GameObject.Find("Storyboard_AdeganLapangan").transform;
+                    Assert.That(encounters.childCount, Is.EqualTo(day == 3 ? 4 : 1));
+                    float timeAfterDelivery = delivery.TimeRemaining;
+                    var routes = day == 3
+                        ? new[]
+                        {
+                            new[] { new Vector2(13.2f, 2.8f), new Vector2(10.4f, 2.8f), new Vector2(10.4f, 6.2f) },
+                            new[] { new Vector2(3f, 6.2f) },
+                            new[] { new Vector2(-5.5f, 6.2f), new Vector2(-8.5f, 5.8f) },
+                            new[] { new Vector2(-8.5f, 4.8f), new Vector2(-9.5f, 4.8f), new Vector2(-9.5f, 1.7f), new Vector2(-13.2f, 1.7f) }
+                        }
+                        : new[] { new[] { new Vector2(14.2f, 4f), new Vector2(12.6f, 4f), new Vector2(12.6f, -3.7f) } };
+                    int step = 0;
+                    foreach (Transform beat in encounters)
+                    {
+                        Assert.That(delivery.IsOutcomeOpen, Is.False, beat.name);
+                        yield return Press(Key.Enter);
+                        Assert.That(delivery.IsOutcomeOpen, Is.False, "The result can't bypass the field scenes.");
+                        foreach (var point in routes[step++])
+                            yield return WalkTo(delivery.transform, point);
+                        yield return Press(Key.E);
+                        Assert.That(delivery.IsDialogueOpen, Is.True, beat.name);
+                        yield return FinishDeliveryDialogue(delivery);
+                    }
+                    Assert.That(delivery.TimeRemaining, Is.EqualTo(timeAfterDelivery));
+                }
+                Assert.That(delivery.IsOutcomeOpen, Is.True, "The closing scenes must finish before the report screen.");
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return Press(Key.Enter);
                 yield return null;
@@ -429,28 +374,198 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                 MoveNear(player, jonathan.transform.position);
                 yield return null;
                 yield return Press(Key.E);
-                yield return Press(Key.Enter);
+                Assert.That(flow.CanGoHomeFromPosko(out _), Is.False);
+                string meeting = day == 4 ? "SB13_PertemuanCatatan" : day == 5 ? "SB15_PertemuanPosko" : null;
+                if (meeting != null)
+                    Assert.That(GameObject.Find(meeting), Is.Not.Null);
+                yield return FinishNpcDialogue(jonathan);
+                if (day == 5)
+                {
+                    Assert.That(flow.Progress.isFinalMeetingDone, Is.True);
+                    Assert.That(flow.Progress.isReportDone, Is.False);
+                    Assert.That(GameObject.Find(meeting), Is.Null);
+                    yield return Press(Key.E);
+                    yield return FinishNpcDialogue(jonathan);
+                }
+                Assert.That(flow.Progress.isReportDone, Is.True);
+                if (meeting != null)
+                    Assert.That(GameObject.Find(meeting), Is.Null);
                 MoveNear(player, ophelia.transform.position);
                 yield return null;
                 yield return Press(Key.E);
-                yield return Press(Key.Enter);
+                yield return FinishNpcDialogue(ophelia);
+                Assert.That(flow.Progress.isOpheliaTalkDone, Is.True);
+                if (day == 5)
+                {
+                    Assert.That(flow.CanGoHomeFromPosko(out _), Is.False);
+                    MoveNear(player, jonathan.transform.position);
+                    yield return null;
+                    yield return Press(Key.E);
+                    Assert.That(GameObject.Find("SB15_PerpisahanPosko"), Is.Not.Null);
+                    yield return FinishNpcDialogue(jonathan);
+                    Assert.That(flow.Progress.isPoskoFarewellDone, Is.True);
+                }
+                Assert.That(flow.CanGoHomeFromPosko(out _), Is.True);
                 Object.FindFirstObjectByType<Interaction_GerbangPosko>().TryGoHome();
                 yield return null;
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Rumah"));
-                Object.FindFirstObjectByType<Interaction_Rumah>().TryRestAndAdvanceDay();
+                Assert.That(GameObject.Find("Ayah_NPC"), Is.Not.Null);
+                Assert.That(flow.CanRestAndAdvanceDay(out _), Is.False);
+                var ibu = Object.FindObjectsByType<StoryDialog_InteraksiNPC>(FindObjectsSortMode.None)
+                    .Single(npc => npc.npcType == StoryNpcType.Ibu);
+                player = GameObject.FindGameObjectWithTag("Player").transform;
+                MoveNear(player, ibu.transform.position);
+                yield return null;
+                yield return Press(Key.E);
+                yield return FinishNpcDialogue(ibu);
+                Assert.That(flow.Progress.isFamilyTalkDone, Is.True);
                 if (day < 5)
+                {
+                    var bed = Object.FindFirstObjectByType<Interaction_Rumah>();
+                    bed.TryRestAndAdvanceDay();
+                    bed.DoSave(3);
+                    bed.ConfirmSave();
                     Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.RumahPagi));
+                    var saved = StoryFlow_PengaturAlur.GetSlotMeta(3);
+                    Assert.That(saved.day, Is.EqualTo(day + 1));
+                    Assert.That(saved.phaseName, Is.EqualTo(DayPhase.RumahPagi.ToString()));
+                }
+                else
+                {
+                    Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.RumahMalam));
+                    var home = Object.FindFirstObjectByType<Interaction_Rumah>();
+                    yield return Press(Key.Digit1);
+                    Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.RumahMalam));
+                    home.TryRestAndAdvanceDay();
+                    yield return new WaitForSecondsRealtime(.4f);
+                    yield return Press(Key.Digit2);
+                    Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.Tamat));
+                }
             }
             Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.Tamat));
             Assert.That(flow.Progress.completedLevels, Is.EquivalentTo(new[] { 1, 2, 3, 4, 5 }));
             Assert.That(flow.CanGoToPoskoFromHome(out string reason), Is.False);
             Assert.That(reason, Does.Contain("selesai"));
+            Assert.That(Resources.Load<Texture2D>("JejakAsaUI/EpilogPosko"), Is.Not.Null);
+            yield return new WaitForSecondsRealtime(2.05f);
+            yield return Press(Key.Enter);
+            yield return Until(() => SceneManager.GetActiveScene().name == "MainMenu", 6f);
+        }
+        finally
+        {
+            StoryFlow_PengaturAlur.DeleteSave(3);
+            if (previousSave != null) PlayerPrefs.SetString(saveKey, previousSave);
+            if (previousSaveTime != null) PlayerPrefs.SetString(saveKey + "_Time", previousSaveTime);
+            PlayerPrefs.Save();
+            flow.SetStateForTesting(previous);
+            flow.LastSpawnPoint = previousSpawn;
+        }
+    }
+
+    private IEnumerator PlayPrologue(StoryFlow_PengaturAlur flow)
+    {
+        var openProperty = typeof(StoryDialog_InteraksiNPC).GetProperty("IsDialogueOpen",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/MainMenu.unity", LoadSceneMode.Single);
+        yield return Press(Key.Digit1);
+        yield return Press(Key.Digit2);
+        yield return Until(() => SceneManager.GetActiveScene().name == "Rumah", 6f);
+        Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.Prolog));
+
+        var ibu = GameObject.Find("Ibu_NPC").GetComponent<StoryDialog_InteraksiNPC>();
+        yield return Until(() => (bool)openProperty.GetValue(ibu), 6f);
+        yield return FinishNpcDialogue(ibu);
+        yield return Until(() => flow.CurrentPhase == DayPhase.RumahPagi, 4f);
+
+        Object.FindFirstObjectByType<Interaction_Rumah>().TryExitToPosko();
+        yield return Until(() => SceneManager.GetActiveScene().name == "Posko", 6f);
+        var player = GameObject.FindGameObjectWithTag("Player").transform;
+        foreach (string name in new[] { "BuRina_NPC", "Jonathan_NPC", "Ophelia_NPC" })
+        {
+            var npc = GameObject.Find(name).GetComponent<StoryDialog_InteraksiNPC>();
+            yield return Until(() => npc.enabled && !Object.FindFirstObjectByType<P03_SponsorDanPosko>().IsSettingUp, 10f);
+            MoveNear(player, npc.transform.position);
+            yield return null;
+            yield return Press(Key.E);
+            Assert.That((bool)openProperty.GetValue(npc), Is.True, name);
+            yield return FinishNpcDialogue(npc);
+        }
+
+        Assert.That(flow.Progress.isP02ListeningDone, Is.True);
+        Assert.That(flow.Progress.isPoskoEstablished, Is.True);
+        Assert.That(flow.Progress.isOpheliaReunionDone, Is.True);
+        var threat = GameObject.Find("P05_DialogVillain").GetComponent<StoryDialog_InteraksiNPC>();
+        yield return Until(() => (bool)openProperty.GetValue(threat), 8f);
+        float deadline = Time.realtimeSinceStartup + 15f;
+        while (!flow.Progress.isThreatForeshadowDone && Time.realtimeSinceStartup < deadline)
+        {
+            if ((bool)openProperty.GetValue(threat))
+                yield return Press(Key.Enter);
+            yield return new WaitForSecondsRealtime(.15f);
+        }
+        Assert.That(flow.Progress.isThreatForeshadowDone, Is.True);
+        Assert.That(flow.Progress.isBriefingDone, Is.False);
+    }
+
+    private static IEnumerator Until(System.Func<bool> condition, float seconds)
+    {
+        float deadline = Time.realtimeSinceStartup + seconds;
+        while (!condition() && Time.realtimeSinceStartup < deadline)
+            yield return null;
+        Assert.That(condition(), Is.True, "Campaign transition timed out.");
+    }
+
+    [UnityTest]
+    public IEnumerator ExpiredStoryMissionOffersDialogueCancelAndCleanRetry()
+    {
+        var flow = StoryFlow_PengaturAlur.Instance;
+        var previous = flow.Progress.Clone();
+        try
+        {
+            flow.SetStateForTesting(new GameProgressData
+            {
+                currentPhase = DayPhase.DiLevel, usesCampaignStoryboard = true, hasPickedUpBansos = true
+            });
+            yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Kampung.unity");
+            var mission = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
+            mission.SetTimeRemaining(0f);
+            Assert.That(mission.Outcome, Is.EqualTo(MissionOutcome.Failed));
+            Assert.That(mission.IsDialogueOpen, Is.True);
+            Assert.That(mission.IsOutcomeOpen, Is.False);
+            yield return FinishDeliveryDialogue(mission);
+            yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(mission.IsOutcomeOpen, Is.True);
+            yield return Press(Key.Digit2);
+            var menu = Object.FindFirstObjectByType<UI_MenuSesi>();
+            Assert.That(menu.IsPaused, Is.True);
+            yield return Press(Key.Escape);
+            Assert.That(menu.IsPaused, Is.False);
+            Assert.That(mission.IsOutcomeOpen, Is.True);
+            yield return Press(Key.Enter);
+            Assert.That(mission.Outcome, Is.EqualTo(MissionOutcome.InProgress));
+            Assert.That(mission.PackagesRemaining, Is.EqualTo(3));
+            Assert.That(flow.Progress.completedLevels, Is.Empty);
         }
         finally
         {
             flow.SetStateForTesting(previous);
-            flow.LastSpawnPoint = previousSpawn;
         }
+    }
+
+    private IEnumerator FinishNpcDialogue(StoryDialog_InteraksiNPC npc)
+    {
+        for (int i = 0; i < 25; i++)
+        {
+            npc.CloseDialogue();
+            yield return null;
+        }
+    }
+
+    private IEnumerator FinishDeliveryDialogue(Mission_PengantaranBantuan delivery)
+    {
+        for (int i = 0; i < 30 && delivery.IsDialogueOpen; i++)
+            yield return Press(Key.Enter);
+        Assert.That(delivery.IsDialogueOpen, Is.False);
     }
 
     private static void MoveNear(Transform player, Vector3 target)

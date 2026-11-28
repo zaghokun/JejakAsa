@@ -31,6 +31,38 @@ public sealed class EnvironmentReadabilityTests
         finally{flow.SetStateForTesting(before);flow.LastSpawnPoint=spawn;}
     }
     [UnityTest]
+    public IEnumerator CloserKampungCameraRevealsPlayerBehindHouseAndRestoresWall()
+    {
+        var flow = StoryFlow_PengaturAlur.Instance;
+        var before = flow.Progress.Clone();
+        string spawn = flow.LastSpawnPoint;
+        try
+        {
+            flow.SetStateForTesting(new GameProgressData { currentPhase = DayPhase.DiLevel, hasPickedUpBansos = true });
+            flow.LastSpawnPoint = null;
+            yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Kampung.unity");
+            var player = GameObject.FindGameObjectWithTag("Player").transform;
+            var wall = GameObject.Find("Rumah02_Visual").transform.Find("Main_Walls").GetComponent<MeshRenderer>();
+            var bounds = wall.bounds;
+            var direction = Vector3.ProjectOnPlane(Camera.main.transform.forward, Vector3.up).normalized;
+            float edge = Mathf.Min(bounds.extents.x / Mathf.Abs(direction.x), bounds.extents.z / Mathf.Abs(direction.z));
+            var center = new Vector3(bounds.center.x, 1f, bounds.center.z);
+            player.GetComponent<CharacterController>().enabled = false;
+
+            player.position = center + direction * (edge + .65f);
+            yield return null;
+            yield return null;
+            Assert.That(wall.shadowCastingMode, Is.EqualTo(ShadowCastingMode.ShadowsOnly));
+
+            player.position = center - direction * (edge + .65f);
+            yield return null;
+            yield return null;
+            Assert.That(wall.shadowCastingMode, Is.EqualTo(ShadowCastingMode.On));
+        }
+        finally { flow.SetStateForTesting(before); flow.LastSpawnPoint = spawn; }
+    }
+
+    [UnityTest]
     public IEnumerator GateAndWelcomeSignRemainVisibleWhileApproaching()
     {
         var flow = StoryFlow_PengaturAlur.Instance;

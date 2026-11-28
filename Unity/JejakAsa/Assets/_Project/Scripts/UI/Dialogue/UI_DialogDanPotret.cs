@@ -30,8 +30,8 @@ namespace JejakAsa
             else if (key.Contains("deddy")) asset = "Deddy";
             else if (key.Contains("gas oke")) asset = "GasOke";
             else if (key.Contains("preman")) asset = "Preman";
-            else if (key.Contains("perempuan")) asset = "WargaPerempuan";
-            else if (key.Contains("laki") || key.Contains("warga") || key.Contains("pak")) asset = "WargaLaki";
+            else if (key.StartsWith("bu ") || key.Contains("perempuan") || key == "nisa" || key == "tia" || key == "maya") asset = "WargaPerempuan";
+            else if (key.StartsWith("mas ") || key.Contains("laki") || key.Contains("warga") || key.Contains("pak")) asset = "WargaLaki";
 
             if (asset == null) return null;
             if (!Portraits.TryGetValue(asset, out Texture2D texture) || texture == null)

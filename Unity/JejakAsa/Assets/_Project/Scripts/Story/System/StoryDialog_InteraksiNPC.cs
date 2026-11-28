@@ -9,7 +9,8 @@ namespace JejakAsa
         Ophelia,
         Ibu,
         BuRina,
-        Villain
+        Villain,
+        Ayah
     }
 
     /// <summary>
@@ -23,13 +24,17 @@ namespace JejakAsa
         public string characterName = "Pak Jonathan";
         public float interactionRadius = 2.0f;
         [SerializeField] private DialogueLine[] dialogueLines;
+        [SerializeField] private GameObject campaignMeetingActors;
+        [SerializeField] private GameObject dayFourMeetingActors;
+        [SerializeField] private GameObject farewellActors;
+        private GameObject activeMeetingActors;
 
         [Header("Referensi")]
         public Transform playerTransform;
 
         private bool isPlayerInRange;
         private bool isDialogueOpen;
-        private string currentDialogueText = string.Empty;
+        private bool completesPhaseDialogue;
         private int dialogueLineIndex;
         private int dialogueAdvanceFrame = -1;
         private DayPhase dialoguePhase;
@@ -41,6 +46,7 @@ namespace JejakAsa
         private float dialogueOpenedAt;
         private float dialogueLineAt;
         public static event System.Action<string> SpeakerChanged;
+        internal static void NotifySpeaker(string speaker) => SpeakerChanged?.Invoke(speaker);
         private static int escapeConsumedFrame = -1;
         internal static bool EscapeConsumedThisFrame => escapeConsumedFrame == Time.frameCount;
         internal static bool AnyDialogueOpen => activeDialogue != null;
@@ -48,7 +54,8 @@ namespace JejakAsa
         internal bool HidePresentation { get; set; }
         internal float EarliestAdvanceTime { get; set; }
         internal string ActiveSpeaker => activeLines != null && activeLines.Length > 0 ? activeLines[dialogueLineIndex].speaker : characterName;
-        internal string ActiveText => activeLines != null && activeLines.Length > 0 ? activeLines[dialogueLineIndex].text : currentDialogueText;
+        internal int ActiveLineIndex => dialogueLineIndex;
+        internal string ActiveText => activeLines != null && activeLines.Length > 0 ? activeLines[dialogueLineIndex].text : string.Empty;
 
         private void Start()
         {
@@ -66,13 +73,13 @@ namespace JejakAsa
                 return;
 
             float dist = Vector3.Distance(transform.position, playerTransform.position);
-            isPlayerInRange = dist <= interactionRadius;
+            isPlayerInRange = dist <= interactionRadius && !Interaction_Rumah.HomeInteractionIsCloser(playerTransform, dist);
 
             Keyboard kb = Keyboard.current;
             if (kb == null)
                 return;
 
-            if (StoryFlow_PengaturAlur.Instance.CurrentPhase != DayPhase.Prolog && isPlayerInRange && !isDialogueOpen && !AnyDialogueOpen && kb.eKey.wasPressedThisFrame && Interaction_AmbilPaketPosko.IsNearestInteraction(this, playerTransform))
+            if (StoryFlow_PengaturAlur.Instance.CurrentPhase != DayPhase.Prolog && !Interaction_Rumah.AnyMenuOpen && isPlayerInRange && !isDialogueOpen && !AnyDialogueOpen && kb.eKey.wasPressedThisFrame && Interaction_AmbilPaketPosko.IsNearestInteraction(this, playerTransform))
             {
                 OpenDialogue();
             }
@@ -94,12 +101,24 @@ namespace JejakAsa
                 return;
             }
             if (P02_MendengarkanWarga.IsPending(StoryFlow_PengaturAlur.Instance.Progress)) return;
+            if (StoryKampanye_Pengantaran.TryOpenNpc(this)) return;
             OpenDialogue(null, null);
         }
 
         public bool OpenSequence(DialogueLine[] lines, System.Action onCompleted)
         {
             return OpenDialogue(lines, onCompleted);
+        }
+
+        internal void ShowCampaignMeeting(int day, bool farewell = false)
+        {
+            if (!isDialogueOpen) return;
+            activeMeetingActors = farewell ? farewellActors : day == 4 ? dayFourMeetingActors : campaignMeetingActors;
+            if (activeMeetingActors != null)
+            {
+                activeMeetingActors.SetActive(true);
+                NotifySpeaker(ActiveSpeaker);
+            }
         }
 
         private bool OpenDialogue(DialogueLine[] lines, System.Action onCompleted)
@@ -110,9 +129,13 @@ namespace JejakAsa
             if (interaction != null && (interaction.IsDialogueOpen || interaction.IsOutcomeOpen))
                 return false;
 
+            var flow = StoryFlow_PengaturAlur.Instance;
+            dialoguePhase = flow.CurrentPhase;
+            activeLines = lines ?? (dialogueLines != null && dialogueLines.Length > 0
+                ? dialogueLines : AmbientDialogue(dialoguePhase, flow.CurrentDay));
             isDialogueOpen = true;
             activeDialogue = this;
-            activeLines = lines ?? dialogueLines;
+            completesPhaseDialogue = lines == null;
             sequenceCompleted = onCompleted;
             movement = playerTransform != null ? playerTransform.GetComponent<Player_Gerak>() : null;
             if (movement != null)
@@ -120,69 +143,56 @@ namespace JejakAsa
                 movementWasEnabled = movement.enabled;
                 movement.enabled = false;
             }
-            int day = StoryFlow_PengaturAlur.Instance.CurrentDay;
-            DayPhase phase = StoryFlow_PengaturAlur.Instance.CurrentPhase;
-            dialoguePhase = phase;
             dialogueLineIndex = 0;
             dialogueOpenedAt = dialogueLineAt = Time.unscaledTime;
             dialogueAdvanceFrame = -1;
 
-            switch (npcType)
-            {
-                case StoryNpcType.Jonathan:
-                    if (phase == DayPhase.PoskoBriefing)
-                    {
-                        currentDialogueText = $"\"Selamat pagi Vicky. Untuk Hari ke-{day}, kita punya sembako yang harus sampai ke 3 keluarga di kampung. Pastikan catatannya rapi dan waspada bila ada preman yang menghalangi.\"";
-                        if (lines == null && (dialogueLines == null || dialogueLines.Length <= 1))
-                            StoryFlow_PengaturAlur.Instance.CompleteBriefing();
-                    }
-                    else if (phase == DayPhase.PoskoLaporan)
-                    {
-                        currentDialogueText = $"\"Kerja bagus Vicky! Semua laporan penyaluran bansos Hari ke-{day} sudah kuterima dengan baik. Jangan lupa sapa Ophelia sebelum kamu pulang istirahat.\"";
-                        if (lines == null && (dialogueLines == null || dialogueLines.Length <= 1))
-                            StoryFlow_PengaturAlur.Instance.CompleteReport();
-                    }
-                    else
-                    {
-                        currentDialogueText = "\"Utamakan keselamatan warga dan relawan. Terima kasih atas dedikasimu, Vicky.\"";
-                    }
-                    break;
-
-                case StoryNpcType.Ophelia:
-                    if (phase == DayPhase.PoskoBriefing)
-                    {
-                        currentDialogueText = $"\"Hai Vicky! Semangat ya untuk distribusi bansos hari ini. Jangan lupa minum air, cuaca di luar terik sekali.\"";
-                    }
-                    else if (phase == DayPhase.PoskoLaporan)
-                    {
-                        currentDialogueText = "\"Vicky, kamu hebat bisa selesaikan rute hari ini! Istirahatlah dengan baik ya nanti di rumah.\"";
-                        if (lines == null && (dialogueLines == null || dialogueLines.Length <= 1))
-                            StoryFlow_PengaturAlur.Instance.CompleteOpheliaTalk();
-                    }
-                    else
-                    {
-                        currentDialogueText = "\"Senang melihat warga mulai tersenyum kembali setelah posko ini berjalan.\"";
-                    }
-                    break;
-
-                case StoryNpcType.Ibu:
-                    if (phase == DayPhase.RumahPagi)
-                    {
-                        currentDialogueText = $"\"Vicky, sarapan dulu sebelum berangkat ke posko ya. Hati-hati di jalan dan jangan lupa tersenyum pada tetangga.\"";
-                    }
-                    else if (phase == DayPhase.RumahMalam)
-                    {
-                        currentDialogueText = $"\"Alhamdulillah kamu sudah pulang nak. Mandi lalu istirahatlah di kasurmu. Besok adalah hari perjuangan yang baru.\"";
-                    }
-                    else
-                    {
-                        currentDialogueText = "\"Ibu selalu mendoakan yang terbaik untuk niat tulusmu membantu warga.\"";
-                    }
-                    break;
-            }
+            if (completesPhaseDialogue && activeLines.Length <= 1)
+                CompletePhaseDialogue();
             if (activeLines != null && activeLines.Length > 0)
                 SpeakerChanged?.Invoke(activeLines[0].speaker);
             return true;
+        }
+
+        private DialogueLine[] AmbientDialogue(DayPhase phase, int day)
+        {
+            string id = (npcType, phase) switch
+            {
+                (StoryNpcType.Jonathan, DayPhase.PoskoBriefing) => "Jonathan-Briefing",
+                (StoryNpcType.Jonathan, DayPhase.PoskoLaporan) => "Jonathan-Laporan",
+                (StoryNpcType.Jonathan, _) => "Jonathan-Sapaan",
+                (StoryNpcType.Ophelia, DayPhase.PoskoBriefing) => "Ophelia-Briefing",
+                (StoryNpcType.Ophelia, DayPhase.PoskoLaporan) => "Ophelia-Laporan",
+                (StoryNpcType.Ophelia, _) => "Ophelia-Sapaan",
+                (StoryNpcType.Ibu, DayPhase.RumahPagi) => "Ibu-Pagi",
+                (StoryNpcType.Ibu, DayPhase.RumahMalam) => "Ibu-Malam",
+                (StoryNpcType.Ibu, _) => "Ibu-Sapaan",
+                (StoryNpcType.Ayah, _) => "G11-Ayah",
+                _ => null
+            };
+            if (id == null) return System.Array.Empty<DialogueLine>();
+
+            var lines = StoryData_NaskahKampanye.Get(id);
+            if (npcType != StoryNpcType.Jonathan)
+                return lines;
+
+            return System.Array.ConvertAll(lines, line =>
+            {
+                line.text = line.text.Replace("{hari}", day.ToString())
+                    .Replace("{paket}", Mission_RencanaWilayah.PackageCount(day).ToString());
+                return line;
+            });
+        }
+
+        private void CompletePhaseDialogue()
+        {
+            var flow = StoryFlow_PengaturAlur.Instance;
+            if (npcType == StoryNpcType.Jonathan && dialoguePhase == DayPhase.PoskoBriefing)
+                flow.CompleteBriefing();
+            else if (npcType == StoryNpcType.Jonathan && dialoguePhase == DayPhase.PoskoLaporan)
+                flow.CompleteReport();
+            else if (npcType == StoryNpcType.Ophelia && dialoguePhase == DayPhase.PoskoLaporan)
+                flow.CompleteOpheliaTalk();
         }
 
         public void CloseDialogue()
@@ -197,15 +207,8 @@ namespace JejakAsa
                 SpeakerChanged?.Invoke(activeLines[dialogueLineIndex].speaker);
                 return;
             }
-            if (sequenceCompleted == null && activeLines != null && activeLines.Length > 1)
-            {
-                if (npcType == StoryNpcType.Jonathan && dialoguePhase == DayPhase.PoskoBriefing)
-                    StoryFlow_PengaturAlur.Instance.CompleteBriefing();
-                else if (npcType == StoryNpcType.Jonathan && dialoguePhase == DayPhase.PoskoLaporan)
-                    StoryFlow_PengaturAlur.Instance.CompleteReport();
-                else if (npcType == StoryNpcType.Ophelia && dialoguePhase == DayPhase.PoskoLaporan)
-                    StoryFlow_PengaturAlur.Instance.CompleteOpheliaTalk();
-            }
+            if (completesPhaseDialogue && activeLines.Length > 1)
+                CompletePhaseDialogue();
             var completed = sequenceCompleted;
             EndDialogue();
             completed?.Invoke();
@@ -222,6 +225,9 @@ namespace JejakAsa
             if (!isDialogueOpen)
                 return;
             isDialogueOpen = false;
+            if (activeMeetingActors != null)
+                activeMeetingActors.SetActive(false);
+            activeMeetingActors = null;
             activeDialogue = null;
             activeLines = null;
             sequenceCompleted = null;
@@ -250,7 +256,7 @@ namespace JejakAsa
             float sw = Screen.width / scale, sh = Screen.height / scale;
             bool configured = activeLines != null && activeLines.Length > 0;
             string speaker = configured && !string.IsNullOrEmpty(activeLines[dialogueLineIndex].speaker) ? activeLines[dialogueLineIndex].speaker : characterName;
-            string text = configured ? activeLines[dialogueLineIndex].text : currentDialogueText;
+            string text = ActiveText;
             Rect r = new Rect((sw - 1120) / 2, sh - 268, 1120, 236);
             r.y += 12 * (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((Time.unscaledTime - dialogueOpenedAt) / .2f)));
             UI_TemaVisual.Card(r);

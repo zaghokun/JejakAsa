@@ -12,11 +12,11 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 - **Struktur map:** posko adalah map tersendiri dengan lingkungan, rumah langsung berupa map interior, dan setiap level memiliki map sendiri. Saat gameplay, keluar rumah hanya menuju posko; dari posko pemain berangkat ke map level dan kembali ke posko setelah selesai.
 - **Antagonis:** Mr. Deddy dan Mr. Gas Oke menekan distribusi bantuan; persoalan mereka dihadapi melalui pilihan rute, laporan, dan pertemuan bersama warga, bukan pertarungan.
-- **Penerima:** naskah mengusulkan tiga penyerahan per level agar sejalan dengan graybox; jumlah dan susunan final belum disepakati. Nama warga adalah nama tokoh cerita, bukan kewajiban membuat 15 model unik.
-- **Syarat level:** draft mengusulkan tiga paket diantar dalam batas waktu, lalu Vicky kembali melapor. Adegan Deddy dan Gas Oke adalah bagian cerita, bukan syarat kemenangan pertarungan.
-- **Urutan setelah pengantaran:** lapor kepada Jonathan → bicara dengan Ophelia → pulang dan istirahat. Apakah kedua percakapan nanti wajib masih perlu disepakati.
-- **Akhir level 5:** laporan dan percakapan Ophelia tetap terjadi; penutup berlangsung di rumah pada malam yang sama. Tidak ada level 6 atau hari berikutnya yang wajib dimainkan.
-- **Save:** draft hanya memastikan ada pilihan simpan/istirahat di rumah. Jumlah slot dan apakah ada autosave di luar rumah belum diputuskan; teks di bawah tidak mengklaim autosave ada.
+- **Penerima:** Level 1–5 memiliki 3, 4, 5, 6, dan 7 penerima. Nama warga adalah identitas tokoh cerita.
+- **Syarat level:** seluruh paket hari itu harus diantar dalam batas waktu, lalu Vicky kembali melapor. Adegan Deddy dan Gas Oke adalah bagian cerita, bukan syarat kemenangan pertarungan.
+- **Urutan setelah pengantaran:** lapor kepada Jonathan → bicara dengan Ophelia → pulang dan temui keluarga → simpan dan istirahat.
+- **Akhir level 5:** pertemuan dan laporan terakhir → percakapan dengan Ophelia → pamit di posko → penutup di rumah pada malam yang sama.
+- **Save:** pada hari 1–4, pilih salah satu dari tiga slot ketika menyimpan dan beristirahat. Slot mencatat pagi hari berikutnya.
 - **Ancaman dan medan:** core graybox memakai preman yang mengejar dalam radius dan mengurangi timer saat kontak, serta genangan yang memperlambat gerak. Penempatan dan tingkat kesulitan final masih perlu penyesuaian saat integrasi cerita dan aset.
 - Kalimat dalam **[kurung siku]** adalah arahan visual, kondisi, atau aksi sistem; bukan dialog yang dibacakan. Nama sebelum titik dua adalah pembicara. ID adegan dapat dipakai saat handoff ke tim implementasi.
 
@@ -240,7 +240,7 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 ### L2-01 — Briefing
 
-**Pak Jonathan:** Hari ini ada tiga rumah di sisi lain kampung. Jalur utama lebih cepat, tetapi warga melaporkan ada orang yang mengintimidasi pengantar bantuan.
+**Pak Jonathan:** Hari ini ada empat rumah di sisi lain kampung. Jalur utama lebih cepat, tetapi warga melaporkan ada orang yang mengintimidasi pengantar bantuan.
 
 **Vicky:** Kalau bertemu mereka, saya harus bagaimana?
 
@@ -338,7 +338,7 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 ### L3-01 — Briefing
 
-**Pak Jonathan:** Tiga rumah di gang utama sudah masuk daftar. Warga juga melaporkan bahwa Deddy meminta imbalan agar pengantar bisa lewat.
+**Pak Jonathan:** Lima rumah di gang utama sudah masuk daftar. Warga juga melaporkan bahwa Deddy meminta imbalan agar pengantar bisa lewat.
 
 **Vicky:** Apakah kita punya jalan alternatif?
 
@@ -372,7 +372,7 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 ### L3-05 — Pertemuan Deddy
 
-[Setelah tiga paket diterima, Deddy menunggu di ujung jalur. Adegan ini tidak mensyaratkan pertarungan.]
+[Setelah lima paket diterima, Deddy menunggu di ujung jalur. Adegan ini tidak mensyaratkan pertarungan.]
 
 **Mr. Deddy:** Kamu Vicky, ya? Banyak yang membicarakan poskomu.
 
@@ -460,7 +460,7 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 **Vicky:** Apakah itu orang yang dimaksud Deddy?
 
-**Pak Jonathan:** Permintaannya atas nama Mr. Gas Oke. Kita belum tahu hubungan mereka. Hari ini antar tiga paket dan cocokkan daftar penerima dengan warga seperti biasa.
+**Pak Jonathan:** Permintaannya atas nama Mr. Gas Oke. Kita belum tahu hubungan mereka. Hari ini antar enam paket dan cocokkan daftar penerima dengan warga seperti biasa.
 
 **Vicky:** Jadi kita tetap bekerja, sambil memastikan semua catatan jelas.
 
@@ -528,7 +528,7 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 ### L4-10 — Laporan dan pertemuan
 
-**Vicky:** Tiga paket sudah diterima. Warga juga ingin memeriksa kabar tentang posko dan dokumen yang diminta pihak lain.
+**Vicky:** Enam paket sudah diterima. Warga juga ingin memeriksa kabar tentang posko dan dokumen yang diminta pihak lain.
 
 **Pak Jonathan:** Mari kita cocokkan catatan warga dengan daftar posko. Terima kasih sudah membawa persoalan ini ke pertemuan, bukan mengambil keputusan sendiri.
 
@@ -572,7 +572,7 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 ### L5-01 — Briefing terakhir
 
-**Pak Jonathan:** Sponsor sudah menerima laporan dan bersedia mendengar keterangan warga. Tugas kita pagi ini tetap sama: tiga paket harus sampai.
+**Pak Jonathan:** Sponsor sudah menerima laporan dan bersedia mendengar keterangan warga. Tugas kita pagi ini tetap sama: tujuh paket harus sampai.
 
 **Vicky:** Lalu pertemuan dengan Mr. Gas Oke?
 
@@ -606,7 +606,7 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 ### L5-05 — Pertemuan Gas Oke
 
-[Setelah tiga paket diterima, Vicky kembali menuju titik pertemuan. Gas Oke menemuinya bersama anak buah.]
+[Setelah tujuh paket diterima, Vicky kembali menuju titik pertemuan. Gas Oke menemuinya bersama anak buah.]
 
 **Mr. Gas Oke:** Jadi kamu Vicky. Poskomu cukup terkenal sekarang.
 
@@ -664,7 +664,7 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 [Di posko.]
 
-**Vicky:** Tiga paket terakhir hari ini sudah diterima. Gas Oke mencoba memaksa kita menyerahkan kendali distribusi.
+**Vicky:** Tujuh paket terakhir hari ini sudah diterima. Gas Oke mencoba memaksa kita menyerahkan kendali distribusi.
 
 **Pak Jonathan:** Saya mencatat laporanmu. Sponsor akan meninjau keterangan warga dan proses distribusi bersama perwakilan kampung.
 
@@ -722,6 +722,50 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 `Bantuan sampai, harapan tumbuh.`
 
 **Pilihan:** `Kembali ke Menu Utama`.
+
+## Dialog penerima tambahan
+
+Percakapan berikut dipicu saat Vicky menyerahkan paket kepada penerima tambahan di Level 2–5.
+
+### L2-14 — Bu Yuni
+
+**Bu Yuni:** Terima kasih, Vik. Sejak hujan tadi, saya belum berani keluar. Lewat sisi gang yang kering kalau kembali nanti.
+
+### L3-14 — Pak Idris
+
+**Pak Idris:** Saya dengar ribut dari depan. Warga biasa lewat belakang kalau gang utama ditutup.
+
+### L3-15 — Bu Mira
+
+**Bu Mira:** Titip kabar ke posko, ya. Kami masih saling bantu di sini, tapi akses keluar harus dibuka.
+
+### L4-14 — Pak Hasan
+
+**Pak Hasan:** Sini, taruh dekat lampu. Sejak gelap, orang jadi ragu lewat gang ini.
+
+### L4-15 — Bu Rini
+
+**Bu Rini:** Tadi tetangga menyalakan lampu teras supaya jalan kelihatan. Ikuti lampu itu saat kembali.
+
+### L4-16 — Mas Aldi
+
+**Mas Aldi:** Aku sudah kabari rumah di ujung. Kalau semuanya sudah dapat jatah, kami siap datang ke posko.
+
+### L5-15 — Bu Aminah
+
+**Bu Aminah:** Sudah lima hari kalian menyusuri kampung ini. Sekarang giliran kami membantu menjaga jalur.
+
+### L5-16 — Pak Yusuf
+
+**Pak Yusuf:** Papan di atas genangan masih bisa dilewati. Terima kasih sudah tetap mampir ke sini.
+
+### L5-17 — Bu Sinta
+
+**Bu Sinta:** Saya ikut ke posko setelah mengantar kabar ke tetangga sebelah.
+
+### L5-18 — Pak Fajar
+
+**Pak Fajar:** Sampaikan ke Pak Jonathan, warga dari ujung gang juga akan datang.
 
 ## 10. Kondisi gameplay bersama
 

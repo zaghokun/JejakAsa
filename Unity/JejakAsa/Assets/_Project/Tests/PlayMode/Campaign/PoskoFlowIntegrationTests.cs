@@ -67,7 +67,7 @@ public sealed class PoskoFlowIntegrationTests : InputTestFixture
                 Assert.That(house, Is.Not.Null);
                 Assert.That(housePositions.Add(house.transform.position), Is.True, "Each level must have its own layout.");
                 var residents = Object.FindObjectsByType<Mission_PenerimaBantuan>(FindObjectsSortMode.None);
-                Assert.That(System.Array.FindAll(residents, r => r.IsRecipient).Length, Is.EqualTo(3));
+                Assert.That(System.Array.FindAll(residents, r => r.IsRecipient).Length, Is.EqualTo(level + 2));
                 Assert.That(Object.FindFirstObjectByType<Obstacle_Genangan>(), Is.Not.Null, "Each level needs a slowing hazard.");
                 Assert.That(Object.FindFirstObjectByType<Obstacle_Preman>(), Is.Not.Null, "Each level needs a pursuer.");
             }

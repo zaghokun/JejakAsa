@@ -49,6 +49,7 @@ internal static class Editor_Level5_PuncakKrisis
         RunOnLevel5Scene(scene =>
         {
             RemoveFromScene(scene);
+            Editor_Storyboard_Adegan.RemoveField(scene);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
@@ -190,6 +191,8 @@ internal static class Editor_Level5_PuncakKrisis
         var challengeRoot = new GameObject(RootChallengeName);
         SceneManager.MoveGameObjectToScene(challengeRoot, scene);
         BuildChallengeLayout(challengeRoot.transform, find, mud, water, ripple, routeTimber, routeFence, ironMat, timberMat, plankMat, sandbagMat, warningMat, drumMat, tarpBlueMat, canvasMat, terracottaRoof, crateTexMat ?? timberMat, barkMat ?? routeTimber, deepGreenMat ?? leafMat0, cableMat, lpgTankMat, electricSafeMat, electricWarnMat, electricActiveMat, gasSafeMat, gasWarnMat, gasActiveMat, guardMaterial, gasBossMat, fbxMeshes, fallbackCanopyMesh);
+        Editor_Level2Sampai5_TitikPengantaran.Apply(scene, 5);
+        Editor_Storyboard_Adegan.ApplyField(scene, 5);
     }
 
     private static void SetupCharacters(Func<string, GameObject> find, Material guardMaterial)
@@ -319,14 +322,7 @@ internal static class Editor_Level5_PuncakKrisis
                 visualRoot, villageTreePositions[i], 1.0f, i, fbxMeshes, terracottaRoof, timberMat, deepGreenMat, fallbackCanopyMesh);
         }
 
-        // Dramatic crisp crimson-amber dawn lighting for Day 5 Finale
-        var sunLight = find("Directional Light")?.GetComponent<Light>();
-        if (sunLight != null)
-        {
-            sunLight.color = new Color(1.0f, 0.72f, 0.52f);
-            sunLight.intensity = 0.94f;
-            sunLight.shadows = LightShadows.Soft;
-        }
+        Editor_Suasana_Waktu.Configure(visualRoot.gameObject.scene, 5);
     }
 
     private static void BuildChallengeLayout(
@@ -453,15 +449,6 @@ internal static class Editor_Level5_PuncakKrisis
                 new[] { new Vector3(6.2f, 1f, -3.6f), new Vector3(12.2f, 1f, -3.6f), new Vector3(12.2f, 1f, 0.2f) },
                 radius: 7.0f, chaseSpeed: 4.8f, patrolSpeed: 2.10f, leash: 8.2f, penalty: 15f, retreatSeconds: 1.0f);
             boss.SetActive(true);
-        }
-
-        // Day 5 intense climax timer (60 seconds across maze + 2 bridges + 3 timed hazards + Mr. Gas Oke)
-        var player = find("Player")?.GetComponent<Mission_PengantaranBantuan>();
-        if (player != null)
-        {
-            var so = new SerializedObject(player);
-            so.FindProperty("initialTimeSeconds").floatValue = 60f;
-            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 
@@ -627,6 +614,8 @@ internal static class Editor_Level5_PuncakKrisis
 
     internal static void RemoveFromScene(Scene scene)
     {
+        Editor_Level2Sampai5_TitikPengantaran.Remove(scene);
+
         foreach (var old in scene.GetRootGameObjects()
             .Where(o => o.name == RootVisualName || o.name == RootChallengeName)
             .ToArray())
@@ -691,6 +680,7 @@ internal static class Editor_Level5_PuncakKrisis
         if (player != null)
         {
             var so = new SerializedObject(player);
+            so.FindProperty("initialPackages").intValue = 3;
             so.FindProperty("initialTimeSeconds").floatValue = 180f;
             so.ApplyModifiedPropertiesWithoutUndo();
         }

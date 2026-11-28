@@ -1,0 +1,186 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41c4abacd58ebc2448005cefcbe714ce, type: 3}
+  m_Name: Hari 5
+  m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.StoryData_NaskahKampanye
+  sequences:
+  - name: "L5-01 \u2014 Briefing terakhir"
+    id: L5-01
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Sponsor sudah menerima laporan dan bersedia mendengar keterangan warga. Tugas kita pagi ini tetap sama: tujuh paket harus sampai."
+    - speaker: "Vicky"
+      text: "Lalu pertemuan dengan Mr. Gas Oke?"
+    - speaker: "Pak Jonathan"
+      text: "Setelah pengantaran. Ia meminta kendali tunggal atas distribusi dan ingin mencatat semua keputusan tanpa keterlibatan warga. Kita akan menolak usulan itu bersama."
+    - speaker: "Vicky"
+      text: "Saya antar paketnya dulu. Setelah itu saya menemui kalian."
+  - name: "L5-02 \u2014 Bu Ratna"
+    id: L5-02
+    lines:
+    - speaker: "Bu Ratna"
+      text: "Saya mendengar ada pertemuan tentang masa depan posko."
+    - speaker: "Vicky"
+      text: "Benar, Bu. Jonathan mengundang warga untuk ikut menyampaikan pendapat. Ini paket untuk keluarga Ibu."
+      handover: 1
+    - speaker: "Bu Ratna"
+      text: "Terima kasih. Saya akan datang dan mengajak tetangga yang ingin berbicara."
+  - name: "L5-03 \u2014 Pak Hendra"
+    id: L5-03
+    lines:
+    - speaker: "Pak Hendra"
+      text: "Daftar kebutuhan warga sudah kami perbarui, termasuk rumah yang sebelumnya belum tercatat."
+    - speaker: "Vicky"
+      text: "Terima kasih, Pak. Paket ini untuk Bapak. Daftar itu akan membantu posko merencanakan pengantaran selanjutnya."
+      handover: 1
+    - speaker: "Pak Hendra"
+      text: "Kami akan terus memperbaruinya bersama, supaya keputusan tidak hanya dari satu pihak."
+  - name: "L5-04 \u2014 Maya"
+    id: L5-04
+    lines:
+    - speaker: "Maya"
+      text: "Waktu posko pertama dibuka, saya kira hanya akan ramai beberapa hari."
+    - speaker: "Vicky"
+      text: "Saya juga tidak tahu akan sejauh ini. Banyak warga yang ikut membuatnya berjalan. Ini paket untuk rumahmu."
+      handover: 1
+    - speaker: "Maya"
+      text: "Terima kasih. Setelah ini kami akan ikut pertemuan di posko."
+  - name: "L5-05 \u2014 Pertemuan Gas Oke"
+    id: L5-05
+    lines:
+    - speaker: "Mr. Gas Oke"
+      text: "Jadi kamu Vicky. Poskomu cukup terkenal sekarang."
+    - speaker: "Vicky"
+      text: "Warga yang membuatnya berjalan. Kalau ada urusan, kita bisa bicarakan bersama mereka dan Pak Jonathan."
+    - speaker: "Mr. Gas Oke"
+      text: "Tidak perlu. Serahkan distribusi kepadaku. Warga tinggal menerima apa yang kuberikan, dan poskomu tidak perlu ikut campur."
+    - speaker: "Vicky"
+      text: "Warga berhak mengetahui dan menentukan apa yang mereka butuhkan. Catatan bantuan juga harus bisa diperiksa."
+    - speaker: "Mr. Gas Oke"
+      text: "Kamu pikir catatan dan beberapa orang di posko bisa menghentikanku?"
+    - speaker: "Vicky"
+      text: "Aku tidak berdiri sendiri. Aku tidak akan menyerahkan keputusan warga karena intimidasi."
+  - name: "L5-06 \u2014 Ulang interaksi warga"
+    id: L5-06
+    lines:
+    - speaker: "Warga"
+      text: "Paketnya sudah diterima. Kami akan ikut pertemuan dan menyampaikan pendapat kami."
+  - name: "L5-07 \u2014 Undangan pertemuan"
+    id: L5-07
+    lines:
+    - speaker: "Vicky"
+      text: "Sampaikan usulanmu di posko. Warga dan sponsor perlu mendengar langsung dan memeriksa catatannya."
+    - speaker: "Mr. Gas Oke"
+      text: "Baik. Kita lihat apakah mereka tetap menolak setelah mendengar aku."
+  - name: "L5-08 \u2014 Di posko"
+    id: L5-08
+    lines:
+    - speaker: "Mr. Gas Oke"
+      text: "Aku bisa mengatur seluruh jalur. Kalian hanya perlu menyerahkan keputusan itu kepadaku."
+    - speaker: "Vicky"
+      text: "Bantuan untuk warga bukan alat untuk menguasai mereka."
+    - speaker: "Bu Ratna"
+      text: "Kami ingin tahu siapa yang menerima bantuan dan ikut menentukan kebutuhan kampung kami."
+    - speaker: "Pak Jonathan"
+      text: "Sponsor akan meninjau catatan bersama perwakilan warga. Kami tidak menyetujui kendali sepihak."
+    - speaker: "Mr. Gas Oke"
+      text: "Ini belum membuktikan apa pun!"
+    - speaker: "Vicky"
+      text: "Yang akan menjawab bukan hanya aku. Warga dan sponsor punya hak memeriksa laporan dan menentukan langkah selanjutnya."
+  - name: "L5-09 \u2014 Langkah bersama"
+    id: L5-09
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Warga sudah membawa catatan mereka. Sponsor bersedia meninjau laporan bersama perwakilan kampung."
+    - speaker: "Bu Ratna"
+      text: "Kami ingin keputusan tentang kampung kami dibicarakan bersama, dengan catatan yang terbuka."
+    - speaker: "Mr. Gas Oke"
+      text: "Kalian boleh mengadakan pertemuan itu. Tapi urusan ini belum selesai."
+    - speaker: "Pak Jonathan"
+      text: "Justru karena itu prosesnya harus berjalan dengan benar. Mari kita mulai dengan mendengarkan semua pihak."
+  - name: "L5-10 \u2014 Laporan terakhir"
+    id: L5-10
+    lines:
+    - speaker: "Vicky"
+      text: "Tujuh paket terakhir hari ini sudah diterima. Gas Oke mencoba memaksa kita menyerahkan kendali distribusi."
+    - speaker: "Pak Jonathan"
+      text: "Saya mencatat laporanmu. Sponsor akan meninjau keterangan warga dan proses distribusi bersama perwakilan kampung."
+    - speaker: "Vicky"
+      text: "Apakah itu berarti semua masalah selesai?"
+    - speaker: "Pak Jonathan"
+      text: "Belum. Bantuan ini membantu kebutuhan sekarang, tetapi pekerjaan jangka panjang tetap diperlukan. Yang penting, warga punya suara dalam menentukan langkahnya."
+  - name: "L5-11 \u2014 Ophelia"
+    id: L5-11
+    lines:
+    - speaker: "Ophelia"
+      text: "Ingat kursi yang kamu siapkan untuk temanmu itu?"
+    - speaker: "Vicky"
+      text: "Masih ada. Aku menjaga supaya tidak dipindahkan."
+    - speaker: "Ophelia"
+      text: "Bagus. Setelah hari ini, mungkin kita bisa duduk sebentar tanpa membahas daftar paket."
+    - speaker: "Vicky"
+      text: "Aku mau. Mungkin sambil berjalan seperti dulu? Kali ini aku janji tidak salah belok."
+    - speaker: "Ophelia"
+      text: "Aku tidak percaya janji yang terakhir itu. Tapi aku mau menemanimu."
+    - speaker: "Vicky"
+      text: "Ophelia... terima kasih sudah tetap di sini."
+    - speaker: "Ophelia"
+      text: "Terima kasih juga sudah pulang, Vicky."
+  - name: "L5-12 \u2014 Perpisahan di posko"
+    id: L5-12
+    lines:
+    - speaker: "Bu Rina"
+      text: "Besok kami akan melanjutkan pendataan bersama. Masih ada banyak yang perlu dibicarakan."
+    - speaker: "Vicky"
+      text: "Saya akan datang membantu. Terima kasih sudah mempercayai saya dan mengingatkan kalau saya keliru."
+    - speaker: "Pak Jonathan"
+      text: "Posko ini akan tetap menjadi tempat warga menyampaikan kebutuhan. Sekarang, pulanglah dan beristirahat."
+  - name: "L5-13 \u2014 Penutup di rumah"
+    id: L5-13
+    lines:
+    - speaker: "Ibu"
+      text: "Selamat pulang, Vicky. Bagaimana pertemuannya?"
+    - speaker: "Vicky"
+      text: "Kami masih punya banyak pekerjaan, Bu. Tapi sekarang warga, posko, dan sponsor bisa membicarakannya bersama."
+    - speaker: "Ayah"
+      text: "Itu awal yang baik."
+    - speaker: "Vicky"
+      text: "Waktu aku pulang, kukira aku harus memperbaiki semuanya sendiri. Ternyata yang paling penting adalah mendengarkan dan berjalan bersama."
+    - speaker: "Ibu"
+      text: "Kalau begitu, besok kita lanjutkan. Malam ini, makan dulu."
+    - speaker: "Vicky"
+      text: "Siap, Bu."
+  - name: "L5-14 \u2014 Layar akhir"
+    id: L5-14
+    lines:
+    - speaker: "Narasi"
+      text: "Satu pengantaran tidak menyelesaikan semua persoalan. Namun, ketika warga didengar dan bekerja bersama, harapan memiliki tempat untuk tumbuh."
+  - name: "L5-15 \u2014 Bu Aminah"
+    id: L5-15
+    lines:
+    - speaker: "Bu Aminah"
+      text: "Sudah lima hari kalian menyusuri kampung ini. Sekarang giliran kami membantu menjaga jalur."
+  - name: "L5-16 \u2014 Pak Yusuf"
+    id: L5-16
+    lines:
+    - speaker: "Pak Yusuf"
+      text: "Papan di atas genangan masih bisa dilewati. Terima kasih sudah tetap mampir ke sini."
+  - name: "L5-17 \u2014 Bu Sinta"
+    id: L5-17
+    lines:
+    - speaker: "Bu Sinta"
+      text: "Saya ikut ke posko setelah mengantar kabar ke tetangga sebelah."
+  - name: "L5-18 \u2014 Pak Fajar"
+    id: L5-18
+    lines:
+    - speaker: "Pak Fajar"
+      text: "Sampaikan ke Pak Jonathan, warga dari ujung gang juga akan datang."

@@ -152,12 +152,15 @@ namespace JejakAsa
                     playerInteraction.StartDeliveryMissionFromPosko();
                 }
 
-                feedbackText = "3 Paket bansos diambil! Silakan keluar posko untuk membagikan ke warga.";
+                int packageCount = playerInteraction != null ? playerInteraction.PackageGoal :
+                    Mission_RencanaWilayah.PackageCount(flow.CurrentLevel);
+                feedbackText = $"{packageCount} paket bansos diambil. Gunakan gerbang untuk berangkat.";
                 feedbackTimer = 3.5f;
             }
             else
             {
-                int remaining = playerInteraction != null ? playerInteraction.PackagesRemaining : 3;
+                int remaining = playerInteraction != null ? playerInteraction.PackagesRemaining :
+                    Mission_RencanaWilayah.PackageCount(StoryFlow_PengaturAlur.Instance.CurrentLevel);
                 if (playerInteraction != null && playerInteraction.IsMissionCompleted)
                 {
                     feedbackText = "Semua bansos telah tersalurkan! Bicaralah dengan Pak Jonathan untuk laporan.";

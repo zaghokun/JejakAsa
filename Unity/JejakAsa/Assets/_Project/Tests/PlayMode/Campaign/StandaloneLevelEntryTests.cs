@@ -22,17 +22,26 @@ public sealed class StandaloneLevelEntryTests
 
     [UnityTest] public IEnumerator FreshLevelEntryInitializesDeliveryProgressAndMissionHud()
     {
-        foreach(string name in new[]{"Kampung","Kampung_L3"})
+        int[] timeLimits = { 46, 62, 88, 90, 98 };
+        float[] cameraSizes = { 7f, 6.75f, 6.5f, 6.3f, 6.3f };
+        for (int level = 1; level <= timeLimits.Length; level++)
         {
+            string name = level == 1 ? "Kampung" : $"Kampung_L{level}";
             Object.DestroyImmediate(StoryFlow_PengaturAlur.Instance.gameObject);
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/"+name+".unity");yield return null;
-            var flow=StoryFlow_PengaturAlur.Instance;int level=name=="Kampung"?1:3;
+            var flow=StoryFlow_PengaturAlur.Instance;
             Assert.That(flow.CurrentPhase,Is.EqualTo(DayPhase.DiLevel));
             Assert.That(flow.CurrentDay,Is.EqualTo(level));Assert.That(flow.CurrentLevel,Is.EqualTo(level));
             Assert.That(flow.Progress.hasPickedUpBansos,Is.True);Assert.That(flow.Progress.isBriefingDone,Is.True);
             var mission=Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
-            Assert.That(mission.IsMissionActive,Is.True);Assert.That(mission.PackagesRemaining,Is.EqualTo(3));
-            Assert.That(mission.DeliveredCount,Is.Zero);Assert.That(mission.TimeRemaining,Is.GreaterThan(name=="Kampung"?48:53));
+            Assert.That(mission.IsMissionActive,Is.True);Assert.That(mission.PackagesRemaining,Is.EqualTo(level + 2));
+            Assert.That(mission.DeliveredCount,Is.Zero);Assert.That(mission.TimeRemaining,Is.InRange(timeLimits[level - 1] - 2f, timeLimits[level - 1]));
+            var camera = Camera.main;
+            Assert.That(camera.orthographicSize, Is.EqualTo(cameraSizes[level - 1]).Within(.01f));
+            Assert.That(camera.transform.eulerAngles.x, Is.EqualTo(32f).Within(.1f));
+            Vector3 playerInView = camera.WorldToViewportPoint(mission.transform.position);
+            Assert.That(playerInView.x, Is.InRange(.32f, .68f));
+            Assert.That(playerInView.y, Is.InRange(.32f, .68f));
             Assert.That(mission.GetComponent<UI_TujuanDanProgres>().enabled,Is.True);
             var objective=typeof(UI_TujuanDanProgres).GetMethod("GetObjective",BindingFlags.Static|BindingFlags.NonPublic);
             Assert.That(objective.Invoke(null,new object[]{flow.Progress}),Is.EqualTo("Antarkan bantuan ke warga"));

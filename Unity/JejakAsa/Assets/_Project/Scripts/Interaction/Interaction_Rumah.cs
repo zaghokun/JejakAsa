@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using System.Linq;
 
 namespace JejakAsa
 {
@@ -27,9 +28,12 @@ namespace JejakAsa
 
         private bool nearDoor;
         private bool nearBed;
+        private StoryDialog_InteraksiNPC[] family;
         private bool isBedMenuOpen;
         private float bedOpenedAt;
         private int pendingSaveSlot;
+        private bool restOnSave;
+        private bool confirmingEnding;
         private string feedbackNotice = string.Empty;
         private float feedbackTimer;
 
@@ -41,7 +45,24 @@ namespace JejakAsa
                 if (playerObj != null)
                     playerTransform = playerObj.transform;
             }
+
+            family = FindObjectsByType<StoryDialog_InteraksiNPC>(FindObjectsSortMode.None)
+                .Where(npc => npc.gameObject.scene == gameObject.scene &&
+                    (npc.npcType == StoryNpcType.Ibu || npc.npcType == StoryNpcType.Ayah)).ToArray();
         }
+
+        internal static bool HomeInteractionIsCloser(Transform player, float npcDistance)
+        {
+            var home = activeMenu;
+            if (home == null || home.playerTransform != player) return false;
+
+            float limit = Mathf.Min(npcDistance, home.interactionRadius);
+            return home.DistanceFromPlayer(home.doorTransform) <= limit ||
+                home.DistanceFromPlayer(home.bedTransform) <= limit;
+        }
+
+        private float DistanceFromPlayer(Transform target) =>
+            target != null ? Vector3.Distance(target.position, playerTransform.position) : float.PositiveInfinity;
 
         private void Update()
         {
@@ -52,11 +73,22 @@ namespace JejakAsa
                     feedbackNotice = string.Empty;
             }
 
-            if (playerTransform == null || UI_MenuSesi.InputBlocked)
+            if (playerTransform == null || UI_MenuSesi.InputBlocked || StoryDialog_InteraksiNPC.AnyDialogueOpen ||
+                StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.Tamat)
                 return;
 
-            nearDoor = doorTransform != null && Vector3.Distance(doorTransform.position, playerTransform.position) <= interactionRadius;
-            nearBed = bedTransform != null && Vector3.Distance(bedTransform.position, playerTransform.position) <= interactionRadius;
+            float nearestNpc = float.PositiveInfinity;
+            foreach (var npc in family)
+            {
+                if (npc == null || !npc.isActiveAndEnabled) continue;
+                float distance = DistanceFromPlayer(npc.transform);
+                if (distance <= npc.interactionRadius)
+                    nearestNpc = Mathf.Min(nearestNpc, distance);
+            }
+            float doorDistance = DistanceFromPlayer(doorTransform);
+            float bedDistance = DistanceFromPlayer(bedTransform);
+            nearDoor = doorDistance <= interactionRadius && doorDistance <= nearestNpc && doorDistance <= bedDistance;
+            nearBed = bedDistance <= interactionRadius && bedDistance <= nearestNpc && bedDistance < doorDistance;
 
             Keyboard kb = Keyboard.current;
             if (kb == null)
@@ -71,12 +103,27 @@ namespace JejakAsa
             // 2. Interaksi Tempat Tidur
             if (nearBed && !isBedMenuOpen && kb.eKey.wasPressedThisFrame)
             {
+                if (StoryFlow_PengaturAlur.Instance.Progress.usesCampaignStoryboard &&
+                    StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.RumahMalam &&
+                    !StoryFlow_PengaturAlur.Instance.Progress.isFamilyTalkDone)
+                {
+                    ShowNotice("Temui Ibu dan Ayah sebelum mengakhiri hari.");
+                    return;
+                }
                 isBedMenuOpen = true;
+                restOnSave = false;
                 bedOpenedAt = Time.unscaledTime;
             }
             else if (isBedMenuOpen)
             {
-                if (pendingSaveSlot != 0)
+                if (confirmingEnding)
+                {
+                    if (kb.escapeKey.wasPressedThisFrame || kb.digit1Key.wasPressedThisFrame)
+                        CancelEnding();
+                    else if (kb.enterKey.wasPressedThisFrame || kb.digit2Key.wasPressedThisFrame)
+                        ConfirmEnding();
+                }
+                else if (pendingSaveSlot != 0)
                 {
                     if (kb.escapeKey.wasPressedThisFrame || kb.digit1Key.wasPressedThisFrame)
                         pendingSaveSlot = 0;
@@ -85,7 +132,7 @@ namespace JejakAsa
                 }
                 else if (kb.escapeKey.wasPressedThisFrame || kb.digit5Key.wasPressedThisFrame)
                 {
-                    isBedMenuOpen = false;
+                    CloseBedMenu();
                 }
                 else if (kb.digit1Key.wasPressedThisFrame)
                     TryRestAndAdvanceDay();
@@ -116,8 +163,19 @@ namespace JejakAsa
         {
             if (StoryFlow_PengaturAlur.Instance.CanRestAndAdvanceDay(out string reason))
             {
+                if (StoryFlow_PengaturAlur.Instance.Progress.usesCampaignStoryboard)
+                {
+                    if (StoryFlow_PengaturAlur.Instance.CurrentDay == 5)
+                    {
+                        ShowEndingConfirmation();
+                        return;
+                    }
+                    restOnSave = true;
+                    isBedMenuOpen = true;
+                    return;
+                }
                 StoryFlow_PengaturAlur.Instance.RestAndAdvanceDay();
-                isBedMenuOpen = false;
+                CloseBedMenu();
                 ShowNotice(StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.Tamat
                     ? "Kelima level selesai! Tekan Esc untuk kembali ke menu utama."
                     : $"Selamat pagi! Memasuki Hari ke-{StoryFlow_PengaturAlur.Instance.CurrentDay}.");
@@ -154,14 +212,58 @@ namespace JejakAsa
 
         private void SaveSlot(int slot)
         {
-            if (StoryFlow_PengaturAlur.Instance.SaveGame(slot))
+            var flow = StoryFlow_PengaturAlur.Instance;
+            bool saved = restOnSave ? flow.RestAndSave(slot) : flow.SaveGame(slot);
+            if (saved)
             {
-                ShowNotice($"Progres berhasil disimpan ke Slot {slot}!");
+                if (restOnSave)
+                {
+                    restOnSave = false;
+                    CloseBedMenu();
+                    ShowNotice($"Permainan tersimpan. Hari {flow.CurrentDay} — Level {flow.CurrentLevel} terbuka.");
+                }
+                else
+                    ShowNotice($"Progres berhasil disimpan ke Slot {slot}!");
             }
             else
             {
-                ShowNotice($"Gagal menyimpan ke Slot {slot}.");
+                ShowNotice("Penyimpanan gagal. Progres belum tersimpan. Coba lagi.");
             }
+        }
+
+        private void CloseBedMenu()
+        {
+            if (restOnSave)
+            {
+                restOnSave = false;
+                return;
+            }
+            isBedMenuOpen = false;
+        }
+
+        internal void ShowEndingConfirmation()
+        {
+            var flow = StoryFlow_PengaturAlur.Instance;
+            if (flow.CurrentDay != 5 || !flow.CanRestAndAdvanceDay(out _)) return;
+            isBedMenuOpen = true;
+            confirmingEnding = true;
+            bedOpenedAt = Time.unscaledTime;
+        }
+
+        public void CancelEnding()
+        {
+            if (!confirmingEnding) return;
+            confirmingEnding = false;
+            CloseBedMenu();
+        }
+
+        public void ConfirmEnding()
+        {
+            if (!confirmingEnding || Time.unscaledTime - bedOpenedAt < .35f) return;
+            if (!StoryFlow_PengaturAlur.Instance.RestAndAdvanceDay()) return;
+            CancelEnding();
+            if (playerTransform != null && playerTransform.TryGetComponent(out Player_Gerak movement))
+                movement.enabled = false;
         }
 
         private void ShowNotice(string msg)
@@ -172,7 +274,8 @@ namespace JejakAsa
 
         private void OnGUI()
         {
-            if (UI_MenuSesi.InputBlocked || StoryDialog_InteraksiNPC.AnyDialogueOpen) return;
+            if (UI_MenuSesi.InputBlocked || StoryDialog_InteraksiNPC.AnyDialogueOpen ||
+                StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.Tamat) return;
             UI_TemaVisual.EnsureInitialized();
             if (!isBedMenuOpen)
             {
@@ -185,9 +288,26 @@ namespace JejakAsa
             if (isBedMenuOpen)
             {
                 GUI.depth = -100; GUI.DrawTexture(new Rect(0,0,sw,sh),UI_TemaVisual.DimTex);
+                if (confirmingEnding)
+                {
+                    Rect ending = new Rect((sw - 620) / 2, (sh - 420) / 2, 620, 420);
+                    UI_TemaVisual.Header(ending, "RUMAH VICKY / HARI 5", "Tutup hari ini?", "Cerita utama akan berakhir.");
+                    if (UI_TemaVisual.Button(new Rect(ending.x + 42, ending.y + 222, 536, 54), "1. Belum", UI_TemaVisual.AmberBtnStyle)) CancelEnding();
+                    if (UI_TemaVisual.Button(new Rect(ending.x + 42, ending.y + 290, 536, 54), "2. Lanjutkan", UI_TemaVisual.TealBtnStyle)) ConfirmEnding();
+                    GUI.Label(new Rect(ending.x, ending.y + 365, ending.width, 25), "Esc  Kembali     Enter  Lanjutkan", UI_TemaVisual.HintStyle);
+                    GUI.matrix = old;
+                    return;
+                }
                 Rect r = new Rect((sw-660)/2,(sh-644)/2,660,644);
                 bool overwrite = pendingSaveSlot != 0;
-                UI_TemaVisual.Header(r,"RUMAH VICKY / HARI " + StoryFlow_PengaturAlur.Instance.CurrentDay,overwrite ? "Simpan jejak yang baru?" : "Pulang untuk melangkah.",overwrite ? "Catatan lama pada slot ini akan diganti dengan progres saat ini." : "Istirahat setelah laporan selesai, atau catat perjalananmu hari ini.");
+                var flow = StoryFlow_PengaturAlur.Instance;
+                bool storyRest = flow.Progress.usesCampaignStoryboard && flow.CurrentPhase == DayPhase.RumahMalam && flow.CurrentDay < 5;
+                string title = overwrite ? "Simpan jejak yang baru?" : restOnSave ? "Pilih slot penyimpanan" : "Pulang untuk melangkah.";
+                string subtitle = overwrite ? "Catatan lama pada slot ini akan diganti."
+                    : restOnSave ? "Simpan dan istirahat? Hari berikutnya akan dimulai."
+                    : storyRest ? StoryKampanye_Pengantaran.RestLine(flow.CurrentDay)
+                    : "Istirahat setelah laporan selesai, atau catat perjalananmu hari ini.";
+                UI_TemaVisual.Header(r,"RUMAH VICKY / HARI " + flow.CurrentDay,title,subtitle);
                 if (overwrite)
                 {
                     UI_TemaVisual.Card(new Rect(r.x+28,r.y+198,604,100),true);
@@ -197,9 +317,12 @@ namespace JejakAsa
                 }
                 else
                 {
-                    bool canRest=StoryFlow_PengaturAlur.Instance.CanRestAndAdvanceDay(out string reason);
-                    if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+214,604,54),"1. Istirahat & sambut hari berikutnya",canRest?UI_TemaVisual.TealBtnStyle:UI_TemaVisual.LockedBtnStyle)) TryRestAndAdvanceDay();
-                    GUI.Label(new Rect(r.x+32,r.y+276,596,36),canRest?"Semua urusan hari ini selesai. Kamu berhak beristirahat.":reason,UI_TemaVisual.Small);
+                    bool canRest=flow.CanRestAndAdvanceDay(out string reason);
+                    if (!restOnSave)
+                    {
+                        if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+214,604,54),storyRest?"1. Simpan dan istirahat":"1. Istirahat & sambut hari berikutnya",canRest?UI_TemaVisual.TealBtnStyle:UI_TemaVisual.LockedBtnStyle)) TryRestAndAdvanceDay();
+                        GUI.Label(new Rect(r.x+32,r.y+276,596,36),canRest?"Semua urusan hari ini selesai. Kamu berhak beristirahat.":reason,UI_TemaVisual.Small);
+                    }
                     for(int slot=1;slot<=3;slot++)
                     {
                         var meta=StoryFlow_PengaturAlur.GetSlotMeta(slot);
@@ -208,7 +331,7 @@ namespace JejakAsa
                         GUI.Label(new Rect(row.x+18,row.y+5,520,25),(slot+1)+". Simpan / Slot 0"+slot,row.Contains(Event.current.mousePosition)?UI_TemaVisual.White:UI_TemaVisual.ButtonLabel);
                         GUI.Label(new Rect(row.x+18,row.y+31,560,20),meta.exists?"Hari "+meta.day+"  ·  "+meta.timestamp:"Belum tersimpan",UI_TemaVisual.Small);
                     }
-                    if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+542,604,44),"5. Kembali ke rumah",UI_TemaVisual.AmberBtnStyle)) isBedMenuOpen=false;
+                    if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+542,604,44),restOnSave?"5. Kembali":"5. Kembali ke rumah",UI_TemaVisual.AmberBtnStyle)) CloseBedMenu();
                 }
                 UI_TemaVisual.Rule(r.x+28,r.y+597,604);
                 GUI.Label(new Rect(r.x+28,r.y+609,604,20),overwrite?"1  Kembali     2  Simpan     Esc  Batal":"1–5  Pilih     Esc  Kembali",UI_TemaVisual.HintStyle);

@@ -21,6 +21,7 @@ namespace JejakAsa
         private EventSystem pausedEventSystem;
         private bool movementWasEnabled;
         private bool confirming;
+        private bool exitFromOutcome;
         private int selected;
         private float previousTimeScale;
         private enum MenuPage { Main, Load, Settings, ConfirmNew, Exit, ConfirmQuit, ConfirmLoad }
@@ -75,6 +76,8 @@ namespace JejakAsa
         private void Update()
         {
             if (P03_SponsorDanPosko.PresentationActive) return;
+            if (!isMainMenu && StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.Tamat &&
+                StoryFlow_PengaturAlur.Instance.Progress.usesCampaignStoryboard) return;
             UpdatePointerSelection();
             highlightRow = Mathf.MoveTowards(highlightRow, selected, Time.unscaledDeltaTime * 10f);
             Keyboard keyboard = Keyboard.current;
@@ -164,6 +167,7 @@ namespace JejakAsa
             Time.timeScale = 0f;
             selected = 0;
             confirming = false;
+            exitFromOutcome = false;
             page = MenuPage.Main;
             pageOpenedAt = Time.unscaledTime;
             highlightRow = 0f;
@@ -211,11 +215,23 @@ namespace JejakAsa
         {
             if (!IsPaused)
                 return;
+            if (exitFromOutcome)
+            {
+                Resume();
+                return;
+            }
             confirming = false;
             selected = 0;
-            page = MenuPage.Exit;
+            page = MenuPage.Main;
             pageOpenedAt = Time.unscaledTime;
             highlightRow = 0f;
+        }
+
+        internal void ConfirmExitFromOutcome()
+        {
+            Pause();
+            exitFromOutcome = IsPaused;
+            RequestReturnToMenu();
         }
 
         public void ConfirmReturnToMenu()
@@ -286,7 +302,7 @@ namespace JejakAsa
                     latestTime = time;
                 }
             }
-            if (latest == 0) notice = "Belum ada penyimpanan.";
+            if (latest == 0) notice = "Tidak ada data tersimpan.";
             else LoadSlot(latest);
         }
 
@@ -301,7 +317,7 @@ namespace JejakAsa
                 (data.currentPhase != DayPhase.RumahPagi && data.currentPhase != DayPhase.RumahMalam &&
                  data.currentPhase != DayPhase.Prolog && data.currentPhase != DayPhase.Tamat))
             {
-                notice = "Data slot " + slot + " tidak valid atau bukan save di rumah.";
+                notice = "Data tidak dapat dimuat. Periksa kembali data tersimpan.";
                 return;
             }
             if (!isMainMenu && page != MenuPage.ConfirmLoad)
@@ -454,26 +470,26 @@ namespace JejakAsa
 
         private string PageTitle()
         {
-            if (confirming) return "Kembali ke awal?";
+            if (confirming) return "Akhiri sesi?";
             return page switch
             {
                 MenuPage.Load => "Jejak tersimpan", MenuPage.Settings => "Atur kenyamanan",
                 MenuPage.ConfirmNew => "Langkah pertama", MenuPage.ConfirmQuit => "Sampai jumpa?",
                 MenuPage.ConfirmLoad => "Lanjutkan jejak ini?", MenuPage.Exit => "Akhiri sejenak",
-                _ => "Ambil waktu sejenak."
+                _ => IsPaused ? StoryData_NaskahKampanye.GetText("G12-Jeda") : "Ambil waktu sejenak."
             };
         }
 
         private string PageDescription()
         {
-            if (confirming) return "Progres yang belum disimpan akan hilang saat kembali ke menu utama.";
+            if (confirming) return StoryData_NaskahKampanye.GetText("G12-Konfirmasi");
             return page switch
             {
                 MenuPage.Load => "Pilih satu dari tiga catatan perjalananmu.",
                 MenuPage.Settings => "Sesuaikan suara dan tampilan untuk perjalananmu.",
                 MenuPage.ConfirmNew => "Mulai dari rumah Vicky pada hari pertama. Slot simpan lama tetap tersedia.",
                 MenuPage.ConfirmQuit => "Progres yang belum disimpan akan hilang saat keluar.",
-                MenuPage.ConfirmLoad => "Muat slot " + pendingLoadSlot + ". Progres sesi yang belum disimpan akan diganti.",
+                MenuPage.ConfirmLoad => "Muat data ini? Progres yang belum disimpan dapat hilang.",
                 MenuPage.Exit => "Simpan di rumah sebelum mengakhiri perjalanan.",
                 _ => "Kampung menunggu. Lanjutkan saat kamu siap."
             };

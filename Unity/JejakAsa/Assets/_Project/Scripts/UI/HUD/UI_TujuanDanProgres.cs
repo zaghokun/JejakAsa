@@ -16,7 +16,8 @@ namespace JejakAsa
 
         private void Update()
         {
-            string next = GetObjective(StoryFlow_PengaturAlur.Instance.Progress);
+            string next = interaction != null && interaction.StoryObjective != null
+                ? interaction.StoryObjective : GetObjective(StoryFlow_PengaturAlur.Instance.Progress);
             if (next != objective)
             {
                 objective = next;
@@ -36,9 +37,18 @@ namespace JejakAsa
                     return progress.hasPickedUpBansos ? "Berangkat ke wilayah" : "Ambil paket bantuan";
                 case DayPhase.DiLevel: return "Antarkan bantuan ke warga";
                 case DayPhase.PoskoLaporan:
+                    if (progress.usesCampaignStoryboard && progress.currentDay == 5 && !progress.isReportDone && !progress.isFinalMeetingDone)
+                        return "Ikuti pertemuan bersama warga di posko";
                     if (!progress.isReportDone) return "Laporkan hasil ke Pak Jonathan";
-                    return progress.isOpheliaTalkDone ? "Pulang ke rumah" : "Bicara dengan Ophelia";
-                case DayPhase.RumahMalam: return "Istirahat di rumah";
+                    if (!progress.isOpheliaTalkDone) return "Bicara dengan Ophelia";
+                    if (progress.usesCampaignStoryboard && progress.currentDay == 5 && !progress.isPoskoFarewellDone)
+                        return "Pamit kepada Pak Jonathan dan warga";
+                    return "Pulang ke rumah";
+                case DayPhase.RumahMalam:
+                    if (progress.usesCampaignStoryboard)
+                        return !progress.isFamilyTalkDone ? "Temui keluarga di rumah"
+                            : progress.currentDay == 5 ? "Akhiri perjalanan di rumah" : "Simpan dan istirahat";
+                    return "Istirahat di rumah";
                 default: return "Perjalanan selesai";
             }
         }
@@ -65,12 +75,18 @@ namespace JejakAsa
             {
                 UI_TemaVisual.Rule(r.x + 24, r.y + 116, 306);
                 UI_TemaVisual.Ikon(new Rect(r.x + 24, r.y + 134, 18, 18), "paket", UI_TemaVisual.Clay); // ikon paket
-                GUI.Label(new Rect(r.x + 48, r.y + 133, 282, 22), "Terantar " + interaction.DeliveredCount + " / 3     ·     Bekal " + interaction.PackagesRemaining + " paket", UI_TemaVisual.Small);
-                for (int i = 0; i < 3; i++) UI_TemaVisual.Fill(new Rect(r.x + 24 + i * 104, r.y + 165, 96, 5), i < interaction.DeliveredCount ? UI_TemaVisual.Green : UI_TemaVisual.Linen);
+                int goal = interaction.PackageGoal;
+                GUI.Label(new Rect(r.x + 48, r.y + 133, 282, 22), $"Terantar {interaction.DeliveredCount} / {goal}     ·     Bekal {interaction.PackagesRemaining} paket", UI_TemaVisual.Small);
+                float segment = 306f / Mathf.Max(1, goal);
+                for (int i = 0; i < goal; i++)
+                    UI_TemaVisual.Fill(new Rect(r.x + 24 + i * segment, r.y + 165, segment - 5, 5),
+                        i < interaction.DeliveredCount ? UI_TemaVisual.Green : UI_TemaVisual.Linen);
             }
             Rect day = new Rect(sw - 250, 28, 222, 84);
             UI_TemaVisual.Card(day);
-            GUI.Label(new Rect(day.x + 20, day.y + 12, 180, 20), "HARI " + progress.currentDay + " / 5", UI_TemaVisual.Eyebrow);
+            var waktu = StoryLingkungan_Waktu.WaktuCerita(progress);
+            string waktuHud = waktu == WaktuLingkungan.SiangMendung ? "SIANG" : waktu.ToString().ToUpperInvariant();
+            GUI.Label(new Rect(day.x + 20, day.y + 12, 184, 20), $"HARI {progress.currentDay} / 5  ·  {waktuHud}", UI_TemaVisual.Eyebrow);
             GUI.Label(new Rect(day.x + 20, day.y + 38, 184, 28), inLevel ? "Wilayah " + progress.currentLevel : UI_TemaVisual.PhaseName(progress.currentPhase), UI_TemaVisual.Body);
             if (inLevel && interaction.IsMissionActive)
             {

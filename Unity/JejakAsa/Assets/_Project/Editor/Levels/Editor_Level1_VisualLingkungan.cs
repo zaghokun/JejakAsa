@@ -349,14 +349,7 @@ internal static class Editor_Level1_VisualLingkungan
         CreateAuthenticTree(visualRoot.transform, new Vector3(-3.5f, 0f, -11f), 0.95f, 1, fbxMeshes, terracottaRoof, timberMat, deepGreenMat, fallbackCanopyMesh);
         CreateAuthenticTree(visualRoot.transform, new Vector3(3.5f, 0f, 11f), 0.95f, 2, fbxMeshes, terracottaRoof, timberMat, deepGreenMat, fallbackCanopyMesh);
 
-        // G. Warm Afternoon Atmospheric Lighting
-        var sunLight = find("Directional Light")?.GetComponent<Light>();
-        if (sunLight != null)
-        {
-            sunLight.color = new Color(1.0f, 0.95f, 0.88f);
-            sunLight.intensity = 1.15f;
-            sunLight.shadows = LightShadows.Soft;
-        }
+        Editor_Suasana_Waktu.Configure(scene, 1);
         Log("ApplyLayoutAndVisuals: Complete.");
     }
 

@@ -185,6 +185,7 @@ internal static class Editor_Level4_MalamKritis
         var challengeRoot = new GameObject(RootChallengeName);
         SceneManager.MoveGameObjectToScene(challengeRoot, scene);
         BuildChallengeLayout(challengeRoot.transform, find, mud, water, ripple, routeTimber, routeFence, ironMat, timberMat, concreteMat, plankMat, sandbagMat, warningMat, drumMat, tarpBlueMat, canvasMat, terracottaRoof, crateTexMat ?? timberMat, barkMat ?? routeTimber, deepGreenMat ?? leafMat0, cableMat, electricSafeMat, electricWarnMat, electricActiveMat, guardMaterial, fbxMeshes, fallbackCanopyMesh);
+        Editor_Level2Sampai5_TitikPengantaran.Apply(scene, 4);
     }
 
     internal static Material CreateEmissiveMaterial(string path, Color baseColor, Color emissionColor, float smoothness)
@@ -324,14 +325,7 @@ internal static class Editor_Level4_MalamKritis
                 visualRoot, villageTreePositions[i], 1.0f, i, fbxMeshes, terracottaRoof, timberMat, deepGreenMat, fallbackCanopyMesh);
         }
 
-        // Cool blue moonlight night atmosphere paired with warm street & tent lanterns
-        var sunLight = find("Directional Light")?.GetComponent<Light>();
-        if (sunLight != null)
-        {
-            sunLight.color = new Color(0.50f, 0.62f, 0.88f);
-            sunLight.intensity = 0.70f;
-            sunLight.shadows = LightShadows.Soft;
-        }
+        Editor_Suasana_Waktu.Configure(visualRoot.gameObject.scene, 4);
     }
 
     private static void BuildChallengeLayout(
@@ -447,15 +441,6 @@ internal static class Editor_Level4_MalamKritis
                 new[] { new Vector3(11.0f, 1f, -3.2f), new Vector3(14.5f, 1f, -1.8f), new Vector3(11.2f, 1f, 1.8f) },
                 radius: 6.0f, chaseSpeed: 4.5f, patrolSpeed: 1.95f, leash: 7.8f, penalty: 12f, retreatSeconds: 1.1f);
             Editor_Level2_PascaHujan.ApplyGuardMaterials(patrolEast, guardMaterial);
-        }
-
-        // Calibrated Day 4 emergency timer (55 seconds for multi-hazard traversal & timing)
-        var player = find("Player")?.GetComponent<Mission_PengantaranBantuan>();
-        if (player != null)
-        {
-            var so = new SerializedObject(player);
-            so.FindProperty("initialTimeSeconds").floatValue = 55f;
-            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 
@@ -913,6 +898,8 @@ internal static class Editor_Level4_MalamKritis
 
     internal static void RemoveFromScene(Scene scene)
     {
+        Editor_Level2Sampai5_TitikPengantaran.Remove(scene);
+
         foreach (var old in scene.GetRootGameObjects()
             .Where(o => o.name == RootVisualName || o.name == RootChallengeName)
             .ToArray())
@@ -977,6 +964,7 @@ internal static class Editor_Level4_MalamKritis
         if (player != null)
         {
             var so = new SerializedObject(player);
+            so.FindProperty("initialPackages").intValue = 3;
             so.FindProperty("initialTimeSeconds").floatValue = 180f;
             so.ApplyModifiedPropertiesWithoutUndo();
         }

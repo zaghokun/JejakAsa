@@ -101,6 +101,8 @@ namespace JejakAsa
             float activeSpeed;
             if (chasing)
             {
+                if (player.TryOpenPremanEncounter())
+                    return;
                 returningHome = false;
                 destination = player.transform.position;
                 activeSpeed = moveSpeed;

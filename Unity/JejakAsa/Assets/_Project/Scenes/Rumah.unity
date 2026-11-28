@@ -20,11 +20,11 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.28, g: 0.26, b: 0.24, a: 1}
+  m_AmbientSkyColor: {r: 0.45, g: 0.48, b: 0.52, a: 1}
   m_AmbientEquatorColor: {r: 0.15, g: 0.14, b: 0.13, a: 1}
   m_AmbientGroundColor: {r: 0.08, g: 0.07, b: 0.06, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 3
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
   m_HaloStrength: 0.5
@@ -35,9 +35,9 @@ RenderSettings:
   m_DefaultReflectionMode: 0
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 1
+  m_ReflectionIntensity: 0.9
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 0}
+  m_Sun: {fileID: 10000012}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -186,6 +186,7 @@ GameObject:
   - component: {fileID: 10000005}
   - component: {fileID: 10000006}
   - component: {fileID: 10000007}
+  - component: {fileID: 10000008}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -211,7 +212,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.88, g: 0.86, b: 0.82, a: 1}
+  m_BackGroundColor: {r: 0.62, g: 0.71, b: 0.75, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -336,6 +337,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7463e59dd6954ab099d20a830deee31c, type: 3}
   m_Name:
   m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.UI_TransisiMasukScene
+--- !u!114 &10000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 10000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d4d1d87026b08e45afaba1ab6364978, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.StoryLingkungan_Waktu
+  profil: {fileID: 11400000, guid: 50a00e356e62c7a4fb75cd30ffe1eae1, type: 2}
+  matahari: {fileID: 10000012}
+  kamera: {fileID: 10000003}
+  level: 0
+  lampu:
+  - sumber: {fileID: 1810083322}
+    intensitasPenuh: 16
 --- !u!1 &10000011
 GameObject:
   m_ObjectHideFlags: 0
@@ -364,8 +384,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.95, b: 0.88, a: 1}
-  m_Intensity: 1.15
+  m_Color: {r: 1, g: 0.96, b: 0.82, a: 1}
+  m_Intensity: 1.14
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -427,7 +447,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 10000011}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: -0.33781248, y: 0.31163567, z: -0.119625725, w: -0.8800316}
   m_LocalPosition: {x: 0, y: 8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1491,6 +1511,9 @@ MonoBehaviour:
   characterName: Ibu
   interactionRadius: 2.2
   dialogueLines: []
+  campaignMeetingActors: {fileID: 0}
+  dayFourMeetingActors: {fileID: 0}
+  farewellActors: {fileID: 0}
   playerTransform: {fileID: 10000082}
 --- !u!1 &10000081
 GameObject:
@@ -1922,6 +1945,83 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.14000008, y: 2.4999998, z: 0.85000026}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &388945780
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 388945781}
+  - component: {fileID: 388945783}
+  - component: {fileID: 388945782}
+  m_Layer: 0
+  m_Name: Ayah_NPC
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &388945781
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 388945780}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.9848078, z: -0, w: 0.17364824}
+  m_LocalPosition: {x: 1.15, y: 0.85, z: 1.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1219488984}
+  m_Father: {fileID: 1443862776}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &388945782
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 388945780}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.28
+  m_Height: 1.65
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &388945783
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 388945780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c0d1e2f3a4b56789012cdef3456789a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.StoryDialog_InteraksiNPC
+  npcType: 5
+  characterName: Ayah
+  interactionRadius: 1.65
+  dialogueLines: []
+  campaignMeetingActors: {fileID: 0}
+  dayFourMeetingActors: {fileID: 0}
+  farewellActors: {fileID: 0}
+  playerTransform: {fileID: 10000082}
 --- !u!1 &395157891
 GameObject:
   m_ObjectHideFlags: 0
@@ -2123,6 +2223,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.Character_AnimasiGerak
   characterName: Ibu
+  runThreshold: 5.25
 --- !u!1 &598830626
 GameObject:
   m_ObjectHideFlags: 0
@@ -2309,6 +2410,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.Character_AnimasiGerak
   characterName: Vicky
+  runThreshold: 5.25
 --- !u!1001 &754704806
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2867,6 +2969,106 @@ Transform:
   - {fileID: 1911824568}
   m_Father: {fileID: 830202246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1044135002
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1219488984}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -5734610373975054535, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value:
+      objectReference: {fileID: 2100000, guid: af73992aa3b9ff04ab8c93c179af4900, type: 2}
+    - target: {fileID: 919132149155446097, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_Name
+      value: PakArif
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_Controller
+      value:
+      objectReference: {fileID: 9100000, guid: 4be58b72aede91d46a8b8d6449abf0bb, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1044135005}
+  m_SourcePrefab: {fileID: 100100000, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+--- !u!4 &1044135003 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+  m_PrefabInstance: {fileID: 1044135002}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1044135004 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 0bb24ad58c3c42440bc425b465fcd416, type: 3}
+  m_PrefabInstance: {fileID: 1044135002}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1044135005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044135004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5fbdcbeb05e00d49a5396cc941e57d8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.Character_AnimasiGerak
+  characterName: Ayah
+  runThreshold: 5.25
 --- !u!1 &1059871641
 GameObject:
   m_ObjectHideFlags: 0
@@ -2952,6 +3154,38 @@ Transform:
   - {fileID: 3953373418899376187}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1219488983
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1219488984}
+  m_Layer: 0
+  m_Name: Visual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1219488984
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1219488983}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.009474043, y: -0.7288351, z: -0.073202685}
+  m_LocalScale: {x: 0.9115363, y: 0.9115363, z: 0.9115363}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1044135003}
+  m_Father: {fileID: 388945781}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1443402040
 GameObject:
   m_ObjectHideFlags: 0
@@ -3005,6 +3239,39 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5, y: 4, z: 110.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1443862774
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1443862776}
+  m_Layer: 0
+  m_Name: Storyboard_Keluarga
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1443862776
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1443862774}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 388945781}
+  - {fileID: 1810083323}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1515371585
 GameObject:
   m_ObjectHideFlags: 0
@@ -3217,6 +3484,103 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 110.50001, y: 4, z: 0.5}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1810083321
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1810083323}
+  - component: {fileID: 1810083322}
+  m_Layer: 0
+  m_Name: Lampu_Malam
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!108 &1810083322
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810083321}
+  m_Enabled: 0
+  serializedVersion: 12
+  m_Type: 2
+  m_Color: {r: 1, g: 0.72, b: 0.43, a: 1}
+  m_Intensity: 0
+  m_Range: 9
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!4 &1810083323
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810083321}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.5, y: 3.25, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1443862776}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1823531046
 GameObject:
   m_ObjectHideFlags: 0
@@ -4824,3 +5188,4 @@ SceneRoots:
   - {fileID: 830202246}
   - {fileID: 1113880920}
   - {fileID: 797062568}
+  - {fileID: 1443862776}

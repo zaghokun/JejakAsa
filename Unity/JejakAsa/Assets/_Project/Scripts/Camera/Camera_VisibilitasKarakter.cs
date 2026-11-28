@@ -12,9 +12,11 @@ namespace JejakAsa
         [SerializeField] private Renderer[] attachedDetails = new Renderer[0];
         private UnityEngine.Rendering.ShadowCastingMode[] originalModes;
         private UnityEngine.Rendering.ShadowCastingMode[] originalDetailModes;
+        private Camera view;
 
         private void OnEnable()
         {
+            view = GetComponent<Camera>();
             originalModes = new UnityEngine.Rendering.ShadowCastingMode[overheadScenery.Length];
             originalDetailModes = new UnityEngine.Rendering.ShadowCastingMode[attachedDetails.Length];
             for (int i = 0; i < overheadScenery.Length; i++)
@@ -35,10 +37,16 @@ namespace JejakAsa
                 {
                     // Scene actor origins sit at y=1, while their feet sit at y=0.
                     Vector3 point = subject.position + Vector3.up * (-.98f + sample * .8f);
-                    Vector3 direction = point - transform.position;
+                    Vector3 origin = transform.position;
+                    if (view.orthographic)
+                    {
+                        Vector3 forward = transform.forward;
+                        origin = point - forward * Vector3.Dot(point - origin, forward);
+                    }
+                    Vector3 direction = point - origin;
                     float distance;
                     Bounds margin = scenery.bounds; margin.Expand(.12f);
-                    blocks = margin.IntersectRay(new Ray(transform.position, direction.normalized), out distance)
+                    blocks = margin.IntersectRay(new Ray(origin, direction.normalized), out distance)
                         && distance < direction.magnitude - .15f;
                 }
                 scenery.shadowCastingMode = blocks ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : originalModes[i];

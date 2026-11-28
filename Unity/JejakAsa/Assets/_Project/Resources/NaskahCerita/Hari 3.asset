@@ -1,0 +1,147 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41c4abacd58ebc2448005cefcbe714ce, type: 3}
+  m_Name: Hari 3
+  m_EditorClassIdentifier: JejakAsa.Gameplay::JejakAsa.StoryData_NaskahKampanye
+  sequences:
+  - name: "L3-01 \u2014 Briefing"
+    id: L3-01
+    lines:
+    - speaker: "Pak Jonathan"
+      text: "Lima rumah di gang utama sudah masuk daftar. Warga juga melaporkan bahwa Deddy meminta imbalan agar pengantar bisa lewat."
+    - speaker: "Vicky"
+      text: "Apakah kita punya jalan alternatif?"
+    - speaker: "Pak Jonathan"
+      text: "Ada, tapi tidak semua rumah bisa dijangkau dengan mudah. Antar paket seperti biasa. Kalau bertemu Deddy, utamakan keselamatan dan jangan membuat janji atas nama warga."
+    - speaker: "Vicky"
+      text: "Saya akan memastikan paket sampai dan kembali dengan laporan yang jelas."
+  - name: "L3-02 \u2014 Bu Wati"
+    id: L3-02
+    lines:
+    - speaker: "Bu Wati"
+      text: "Terima kasih, Nak. Belakangan kami khawatir pengantaran berhenti di ujung gang."
+    - speaker: "Vicky"
+      text: "Paket untuk Ibu sudah saya bawa. Kami akan mencatat setiap rumah yang sudah menerima."
+      handover: 1
+    - speaker: "Bu Wati"
+      text: "Saya dan tetangga bisa membantu memastikan tidak ada yang terlewat."
+  - name: "L3-03 \u2014 Pak Jaya"
+    id: L3-03
+    lines:
+    - speaker: "Pak Jaya"
+      text: "Saya melihat orang-orang Deddy meminta pengantar membayar untuk lewat."
+    - speaker: "Vicky"
+      text: "Kami tidak meminta warga membayar untuk bantuan ini. Apakah Bapak bersedia menyampaikan yang Bapak lihat kepada posko?"
+      handover: 1
+    - speaker: "Pak Jaya"
+      text: "Bersedia. Saya juga akan mengajak tetangga yang menyaksikan, supaya ceritanya tidak hanya dari saya."
+  - name: "L3-04 \u2014 Nisa"
+    id: L3-04
+    lines:
+    - speaker: "Nisa"
+      text: "Saya menyimpan catatan jadwal kedatangan bantuan. Bisa saya tunjukkan kepada Pak Jonathan?"
+    - speaker: "Vicky"
+      text: "Tentu. Ini paket untuk rumahmu. Catatan itu bisa membantu warga dan posko mencocokkan laporan."
+      handover: 1
+    - speaker: "Nisa"
+      text: "Baik, saya akan datang ke posko bersama tetangga."
+  - name: "L3-05 \u2014 Pertemuan Deddy"
+    id: L3-05
+    lines:
+    - speaker: "Mr. Deddy"
+      text: "Kamu Vicky, ya? Banyak yang membicarakan poskomu."
+    - speaker: "Vicky"
+      text: "Saya baru selesai mengantar bantuan untuk warga."
+    - speaker: "Mr. Deddy"
+      text: "Pengantaran di gang ini harus seizin saya. Beri saya bagian dari setiap kiriman, dan jalanmu akan mudah."
+    - speaker: "Vicky"
+      text: "Paket itu dicatat untuk keluarga yang membutuhkan. Saya tidak berhak memberikannya sebagai imbalan."
+    - speaker: "Mr. Deddy"
+      text: "Kalau begitu, jangan harap kamu bisa keluar membawa poskomu tetap berdiri."
+    - speaker: "Vicky"
+      text: "Saya tidak ingin bertengkar, tapi saya juga tidak akan menyerahkan hak warga."
+  - name: "L3-06 \u2014 Ulang interaksi warga"
+    id: L3-06
+    lines:
+    - speaker: "Warga"
+      text: "Paketnya sudah sampai. Kami akan membantu mencatat apa yang terjadi di gang."
+  - name: "L3-07 \u2014 Jalan alternatif"
+    id: L3-07
+    lines:
+    - speaker: "Pak Jaya"
+      text: "Ada jalan kembali di sisi gang. Kami akan mencatat permintaan Deddy dan menyampaikannya kepada posko."
+    - speaker: "Vicky"
+      text: "Baik, Pak. Saya akan kembali dan melapor."
+  - name: "L3-08 \u2014 Meninggalkan gang"
+    id: L3-08
+    lines:
+    - speaker: "Mr. Deddy"
+      text: "Aku mundur hari ini. Tapi bukan aku satu-satunya yang memperhatikan bantuan itu."
+    - speaker: "Vicky"
+      text: "Gang ini milik semua warga. Aku akan melaporkan kejadian ini kepada posko."
+  - name: "L3-09 \u2014 Keterangan warga"
+    id: L3-09
+    lines:
+    - speaker: "Pak Jaya"
+      text: "Kami melihat apa yang terjadi. Kami akan menyampaikan laporan bersama ke posko."
+    - speaker: "Vicky"
+      text: "Terima kasih, Pak. Saya tidak ingin siapa pun mengambil risiko sendirian."
+  - name: "L3-10 \u2014 Laporan"
+    id: L3-10
+    lines:
+    - speaker: "Vicky"
+      text: "Semua paket sampai. Deddy meminta bagian dari kiriman dan menghadang saya. Pak Jaya serta warga lain bersedia memberi keterangan."
+    - speaker: "Pak Jonathan"
+      text: "Kita catat keterangan mereka tanpa memaksa siapa pun. Saya akan menyampaikan laporan ke sponsor dan mendampingi warga menentukan langkah berikutnya."
+    - speaker: "Vicky"
+      text: "Deddy bilang ada orang lain yang memperhatikan program ini."
+    - speaker: "Pak Jonathan"
+      text: "Kita perlu tetap teliti. Dugaan bukan bukti, tetapi laporan ini tidak akan kita abaikan."
+  - name: "L3-11 \u2014 Ophelia"
+    id: L3-11
+    lines:
+    - speaker: "Ophelia"
+      text: "Aku mendengar kamu bertemu Deddy. Kamu baik-baik saja?"
+    - speaker: "Vicky"
+      text: "Masih gemetar sedikit. Aku takut kalau posko harus berhenti."
+    - speaker: "Ophelia"
+      text: "Wajar takut. Lain kali, beri tahu kami lebih cepat. Kami ingin membantu, bukan hanya menunggu kabar."
+    - speaker: "Vicky"
+      text: "Maaf. Aku akan berusaha tidak memikul semuanya sendiri."
+    - speaker: "Ophelia"
+      text: "Bagus. Dan Vicky... aku lega kamu kembali dengan selamat."
+    - speaker: "Vicky"
+      text: "Aku juga lega ada kamu di sini."
+  - name: "L3-12 \u2014 Di rumah"
+    id: L3-12
+    lines:
+    - speaker: "Ayah"
+      text: "Jonathan memberi kabar kamu sudah sampai posko. Ibu dan Ayah khawatir."
+    - speaker: "Vicky"
+      text: "Maaf, Yah. Aku akan lebih berhati-hati. Warga juga membantu mencatat kejadiannya."
+    - speaker: "Ayah"
+      text: "Membela yang benar tidak berarti harus menghadapi semuanya sendirian."
+  - name: "L3-13 \u2014 Istirahat"
+    id: L3-13
+    lines:
+    - speaker: "Vicky"
+      text: "Besok kami harus membahas laporan warga. Malam ini aku perlu beristirahat."
+  - name: "L3-14 \u2014 Pak Idris"
+    id: L3-14
+    lines:
+    - speaker: "Pak Idris"
+      text: "Saya dengar ribut dari depan. Warga biasa lewat belakang kalau gang utama ditutup."
+  - name: "L3-15 \u2014 Bu Mira"
+    id: L3-15
+    lines:
+    - speaker: "Bu Mira"
+      text: "Titip kabar ke posko, ya. Kami masih saling bantu di sini, tapi akses keluar harus dibuka."
