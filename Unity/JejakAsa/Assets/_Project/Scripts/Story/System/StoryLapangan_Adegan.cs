@@ -22,6 +22,7 @@ namespace JejakAsa
             public Transform cameraFocus;
             public string objective;
             public string prompt;
+            public string markerTitle;
             public string[] dialogueIds;
             public ActorPose[] actors;
         }
@@ -31,6 +32,7 @@ namespace JejakAsa
         private int index = -1;
         private Mission_PengantaranBantuan mission;
         private Texture2D markerArt;
+        private GUIStyle markerStyle;
         private readonly Dictionary<Transform, Pose> originalPoses = new();
 
         internal bool InProgress => index >= 0 && index < beats.Length;
@@ -44,7 +46,8 @@ namespace JejakAsa
             if (beats == null || beats.Length == 0) return false;
             mission = owner;
             index = 0;
-            PlaceActors();
+            if (!UI_TransisiPerjalanan.TutupLalu(PlaceActors))
+                PlaceActors();
             return true;
         }
 
@@ -77,6 +80,10 @@ namespace JejakAsa
 
         private void Advance()
         {
+            int next = index + 1;
+            if (next < beats.Length && beats[next].actors.Length > 0 &&
+                UI_TransisiPerjalanan.TutupLalu(() => { index = next; PlaceActors(); }))
+                return;
             index++;
             if (InProgress)
                 PlaceActors();
@@ -103,16 +110,63 @@ namespace JejakAsa
 
         private void OnGUI()
         {
-            if (!InProgress || Destination == null || mission.IsDialogueOpen || UI_MenuSesi.InputBlocked) return;
+            if (!InProgress || Destination == null || mission.IsDialogueOpen || UI_MenuSesi.PresentationBlocked) return;
             var camera = Camera.main;
             if (camera == null) return;
-            Vector3 position = camera.WorldToScreenPoint(Destination.position + Vector3.up * 1.7f);
-            if (position.z <= 0f && !camera.orthographic) return;
+            using var travelTint = UI_TemaVisual.FadeWithTravel();
+
+            var beat = beats[index];
+            Transform actor = !string.IsNullOrEmpty(beat.markerTitle) && beat.actors.Length > 0 ? beat.actors[0].actor : null;
+            Vector3 anchor = actor != null ? actor.position + Vector3.up * 1.06f : Destination.position + Vector3.up * 1.3f;
+            Vector3 position = camera.WorldToScreenPoint(anchor);
+            if (position.z <= 0f) return;
             float scale = UI_TemaVisual.Scale;
-            float x = Mathf.Clamp(position.x, 24f, Screen.width - 24f);
-            float y = Mathf.Clamp(Screen.height - position.y, 110f * scale, Screen.height - 80f * scale);
+            Matrix4x4 original = GUI.matrix;
+            GUI.matrix = original * Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            float width = Screen.width / scale;
+            float height = Screen.height / scale;
+            Vector2 projected = new Vector2(position.x / scale, (Screen.height - position.y) / scale);
+            float top = projected.x < 438f || projected.x > width - 304f ? 181f : 76f;
+            Rect safe = Rect.MinMaxRect(114f, top, width - 114f, height - 126f);
+            bool outside = !safe.Contains(projected);
+            Vector2 center = safe.center;
+            Vector2 delta = projected - center;
+            if (outside)
+            {
+                float along = Mathf.Min(safe.width * .5f / Mathf.Max(.001f, Mathf.Abs(delta.x)),
+                    safe.height * .5f / Mathf.Max(.001f, Mathf.Abs(delta.y)));
+                center += delta * along;
+            }
+            else center = projected;
+
+            GUI.depth = -40;
+            if (actor != null)
+            {
+                UI_TemaVisual.EnsureInitialized();
+                markerStyle ??= UI_TemaVisual.Text(16, UI_TemaVisual.Paper, true, TextAnchor.MiddleCenter);
+                Vector3 offset = Destination.position - mission.transform.position;
+                int distance = Mathf.CeilToInt(new Vector2(offset.x, offset.z).magnitude);
+                string label = distance > 2 ? $"{beat.markerTitle}  ·  {distance} m" : beat.markerTitle;
+                var tag = new Rect(center.x - 75f, center.y - 42f, 150f, 28f);
+                UI_TemaVisual.Fill(tag, new Color(.065f, .105f, .09f, .95f));
+                UI_TemaVisual.Fill(new Rect(tag.x, tag.y, 3f, tag.height), UI_TemaVisual.Gold);
+                GUI.Label(tag, label, markerStyle);
+            }
             if (markerArt != null)
-                GUI.DrawTexture(new Rect(x - 15f * scale, y - 15f * scale, 30f * scale, 30f * scale), markerArt, ScaleMode.ScaleToFit);
+                GUI.DrawTexture(new Rect(center.x - 12f, center.y - 12f, 24f, 24f), markerArt, ScaleMode.ScaleToFit);
+            if (outside)
+            {
+                GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, center);
+                Vector2 tip = center + Vector2.right * 25f;
+                Rect stroke = new Rect(tip.x - 13f, tip.y - 1.5f, 13f, 3f);
+                Matrix4x4 direction = GUI.matrix;
+                GUIUtility.RotateAroundPivot(35f, tip);
+                UI_TemaVisual.Fill(stroke, UI_TemaVisual.Gold);
+                GUI.matrix = direction;
+                GUIUtility.RotateAroundPivot(-35f, tip);
+                UI_TemaVisual.Fill(stroke, UI_TemaVisual.Gold);
+            }
+            GUI.matrix = original;
         }
     }
 }

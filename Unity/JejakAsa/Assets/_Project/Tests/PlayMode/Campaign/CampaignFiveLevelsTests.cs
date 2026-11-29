@@ -291,7 +291,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                 if (day > 1)
                 {
                     Object.FindFirstObjectByType<Interaction_Rumah>().TryExitToPosko();
-                    yield return Until(() => SceneManager.GetActiveScene().name == "Posko", 6f);
+                    yield return TransitionTest.Wait("Posko");
                 }
                 Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.PoskoBriefing));
                 var npcs = Object.FindObjectsByType<StoryDialog_InteraksiNPC>(FindObjectsSortMode.None);
@@ -310,7 +310,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                 yield return Press(Key.E);
                 Assert.That(flow.Progress.hasPickedUpBansos, Is.True);
                 Object.FindFirstObjectByType<Interaction_GerbangPosko>().TryDepartToLevel();
-                yield return null;
+                yield return TransitionTest.Wait(day == 1 ? "Kampung" : $"Kampung_L{day}");
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(day == 1 ? "Kampung" : $"Kampung_L{day}"));
                 var delivery = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
                 Assert.That(delivery.PackagesRemaining, Is.EqualTo(day + 2));
@@ -341,8 +341,8 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                     var routes = day == 3
                         ? new[]
                         {
-                            new[] { new Vector2(13.2f, 2.8f), new Vector2(10.4f, 2.8f), new Vector2(10.4f, 6.2f) },
-                            new[] { new Vector2(3f, 6.2f) },
+                            new[] { new Vector2(13.2f, 2.8f), new Vector2(10.4f, 2.8f), new Vector2(10.4f, 4.15f) },
+                            new[] { new Vector2(10.4f, 6.2f), new Vector2(3f, 6.2f) },
                             new[] { new Vector2(-5.5f, 6.2f), new Vector2(-8.5f, 5.8f) },
                             new[] { new Vector2(-8.5f, 4.8f), new Vector2(-9.5f, 4.8f), new Vector2(-9.5f, 1.7f), new Vector2(-13.2f, 1.7f) }
                         }
@@ -350,6 +350,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                     int step = 0;
                     foreach (Transform beat in encounters)
                     {
+                        yield return TransitionTest.Wait();
                         Assert.That(delivery.IsOutcomeOpen, Is.False, beat.name);
                         yield return Press(Key.Enter);
                         Assert.That(delivery.IsOutcomeOpen, Is.False, "The result can't bypass the field scenes.");
@@ -364,7 +365,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                 Assert.That(delivery.IsOutcomeOpen, Is.True, "The closing scenes must finish before the report screen.");
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return Press(Key.Enter);
-                yield return null;
+                yield return TransitionTest.Wait("Posko");
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Posko"));
                 Assert.That(flow.Progress.completedLevels, Does.Contain(day));
                 npcs = Object.FindObjectsByType<StoryDialog_InteraksiNPC>(FindObjectsSortMode.None);
@@ -407,7 +408,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                 }
                 Assert.That(flow.CanGoHomeFromPosko(out _), Is.True);
                 Object.FindFirstObjectByType<Interaction_GerbangPosko>().TryGoHome();
-                yield return null;
+                yield return TransitionTest.Wait("Rumah");
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Rumah"));
                 Assert.That(GameObject.Find("Ayah_NPC"), Is.Not.Null);
                 Assert.That(flow.CanRestAndAdvanceDay(out _), Is.False);
@@ -425,6 +426,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                     bed.TryRestAndAdvanceDay();
                     bed.DoSave(3);
                     bed.ConfirmSave();
+                    yield return TransitionTest.Wait();
                     Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.RumahPagi));
                     var saved = StoryFlow_PengaturAlur.GetSlotMeta(3);
                     Assert.That(saved.day, Is.EqualTo(day + 1));
@@ -439,6 +441,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                     home.TryRestAndAdvanceDay();
                     yield return new WaitForSecondsRealtime(.4f);
                     yield return Press(Key.Digit2);
+                    yield return TransitionTest.Wait();
                     Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.Tamat));
                 }
             }
@@ -449,7 +452,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             Assert.That(Resources.Load<Texture2D>("JejakAsaUI/EpilogPosko"), Is.Not.Null);
             yield return new WaitForSecondsRealtime(2.05f);
             yield return Press(Key.Enter);
-            yield return Until(() => SceneManager.GetActiveScene().name == "MainMenu", 6f);
+            yield return TransitionTest.Wait("MainMenu");
         }
         finally
         {
@@ -469,7 +472,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
         yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/MainMenu.unity", LoadSceneMode.Single);
         yield return Press(Key.Digit1);
         yield return Press(Key.Digit2);
-        yield return Until(() => SceneManager.GetActiveScene().name == "Rumah", 6f);
+        yield return TransitionTest.Wait("Rumah", waitForReveal: false);
         Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.Prolog));
 
         var ibu = GameObject.Find("Ibu_NPC").GetComponent<StoryDialog_InteraksiNPC>();
@@ -478,7 +481,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
         yield return Until(() => flow.CurrentPhase == DayPhase.RumahPagi, 4f);
 
         Object.FindFirstObjectByType<Interaction_Rumah>().TryExitToPosko();
-        yield return Until(() => SceneManager.GetActiveScene().name == "Posko", 6f);
+        yield return TransitionTest.Wait("Posko");
         var player = GameObject.FindGameObjectWithTag("Player").transform;
         foreach (string name in new[] { "BuRina_NPC", "Jonathan_NPC", "Ophelia_NPC" })
         {
@@ -542,6 +545,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             Assert.That(menu.IsPaused, Is.False);
             Assert.That(mission.IsOutcomeOpen, Is.True);
             yield return Press(Key.Enter);
+            yield return TransitionTest.Wait();
             Assert.That(mission.Outcome, Is.EqualTo(MissionOutcome.InProgress));
             Assert.That(mission.PackagesRemaining, Is.EqualTo(3));
             Assert.That(flow.Progress.completedLevels, Is.Empty);

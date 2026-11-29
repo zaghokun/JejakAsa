@@ -16,45 +16,42 @@ public class UI_PergantianHari : MonoBehaviour
         DontDestroyOnLoad(go);
     }
 
-    int hariTadi = -1;
     int hariMuncul = 1;
     float waktuMuncul = -100f;
-    float cekLagi = 0f;
     float lamaTampil = 3.2f;
+    StoryFlow_PengaturAlur flow;
 
-    void Update()
+    void Start()
     {
-        // ngecek hari tiap setengah detik aja
-        cekLagi -= Time.unscaledDeltaTime;
-        if (cekLagi > 0) return;
-        cekLagi = 0.5f;
+        flow = StoryFlow_PengaturAlur.Instance;
+        flow.OnDayAdvanced += TampilkanHari;
+    }
 
-        StoryFlow_PengaturAlur gm = FindFirstObjectByType<StoryFlow_PengaturAlur>();
-        if (gm == null) return;
+    void OnDestroy()
+    {
+        if (flow != null) flow.OnDayAdvanced -= TampilkanHari;
+    }
 
-        int hari = gm.CurrentDay;
-        if (hariTadi != -1 && hari > hariTadi)
-        {
-            // hari nambah -> munculin kartu
-            hariMuncul = hari;
-            waktuMuncul = Time.unscaledTime;
-        }
-        hariTadi = hari;
+    void TampilkanHari(int hari)
+    {
+        hariMuncul = hari;
+        waktuMuncul = Time.unscaledTime;
     }
 
     void OnGUI()
     {
         float lama = Time.unscaledTime - waktuMuncul;
         if (lama > lamaTampil) return;
-        if (UI_MenuSesi.InputBlocked) return;
+        if (UI_MenuSesi.PresentationBlocked) return;
 
         UI_TemaVisual.EnsureInitialized();
+        using var travelTint = UI_TemaVisual.FadeWithTravel();
         GUI.depth = -900;
 
         // muncul pelan, ilang pelan
         float alpha = 1f;
-        if (lama < 0.3f) alpha = lama / 0.3f;
-        if (lama > lamaTampil - 0.6f) alpha = (lamaTampil - lama) / 0.6f;
+        if (lama < 0.3f) alpha = Mathf.SmoothStep(0f, 1f, lama / 0.3f);
+        if (lama > lamaTampil - 0.6f) alpha = Mathf.SmoothStep(0f, 1f, (lamaTampil - lama) / 0.6f);
 
         Matrix4x4 lamaMatrix = GUI.matrix;
         float skala = UI_TemaVisual.Scale;
@@ -63,7 +60,7 @@ public class UI_PergantianHari : MonoBehaviour
         float tinggiLayar = Screen.height / skala;
 
         Color warnaLama = GUI.color;
-        GUI.color = new Color(1, 1, 1, alpha);
+        GUI.color = new Color(1, 1, 1, alpha * warnaLama.a);
 
         // pita gelap tipis di tengah layar
         UI_TemaVisual.Fill(new Rect(0, tinggiLayar / 2 - 120, lebarLayar, 240), new Color(0.10f, 0.07f, 0.04f, 0.55f * alpha));

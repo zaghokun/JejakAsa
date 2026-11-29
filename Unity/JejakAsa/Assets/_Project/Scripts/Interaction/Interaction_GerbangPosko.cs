@@ -115,10 +115,14 @@ namespace JejakAsa
                     lockedDepartReason = StoryData_NaskahKampanye.GetText("G11-LevelTerkunci");
                     return;
                 }
-                StoryFlow_PengaturAlur.Instance.LastSpawnPoint = "PosBantuan";
-                StoryFlow_PengaturAlur.Instance.DepartToLevel();
-                isGateMenuOpen = false;
-                SceneManager.LoadScene(scenePath, LoadSceneMode.Single);
+                UI_TransisiPerjalanan.PindahScene(scenePath, () =>
+                {
+                    var flow = StoryFlow_PengaturAlur.Instance;
+                    if (!flow.DepartToLevel()) return false;
+                    flow.LastSpawnPoint = "PosBantuan";
+                    isGateMenuOpen = false;
+                    return true;
+                });
             }
             else
             {
@@ -130,9 +134,12 @@ namespace JejakAsa
         {
             if (StoryFlow_PengaturAlur.Instance.CanGoHomeFromPosko(out string reason))
             {
-                StoryFlow_PengaturAlur.Instance.GoHomeFromPosko();
-                isGateMenuOpen = false;
-                SceneManager.LoadScene(homeScenePath, LoadSceneMode.Single);
+                UI_TransisiPerjalanan.PindahScene(homeScenePath, () =>
+                {
+                    if (!StoryFlow_PengaturAlur.Instance.GoHomeFromPosko()) return false;
+                    isGateMenuOpen = false;
+                    return true;
+                });
             }
             else
             {
@@ -142,8 +149,9 @@ namespace JejakAsa
 
         private void OnGUI()
         {
-            if(UI_MenuSesi.InputBlocked || StoryDialog_InteraksiNPC.AnyDialogueOpen) return;
+            if(UI_MenuSesi.PresentationBlocked || StoryDialog_InteraksiNPC.AnyDialogueOpen) return;
             UI_TemaVisual.EnsureInitialized();
+            using var travelTint = UI_TemaVisual.FadeWithTravel();
             if(isPlayerInRange && !insideOnArrival && !isGateMenuOpen && Interaction_AmbilPaketPosko.IsNearestInteraction(this,playerTransform)) UI_TemaVisual.Prompt("Pilih tujuan perjalanan");
             if(!isGateMenuOpen) return;
             GUI.depth=-100;

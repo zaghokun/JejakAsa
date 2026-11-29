@@ -23,7 +23,7 @@ public sealed class StandaloneLevelEntryTests
     [UnityTest] public IEnumerator FreshLevelEntryInitializesDeliveryProgressAndMissionHud()
     {
         int[] timeLimits = { 46, 62, 88, 90, 98 };
-        float[] cameraSizes = { 7f, 6.75f, 6.5f, 6.3f, 6.3f };
+        float[] cameraSizes = { 6.55f, 6.3f, 6.15f, 6.1f, 6.1f };
         for (int level = 1; level <= timeLimits.Length; level++)
         {
             string name = level == 1 ? "Kampung" : $"Kampung_L{level}";

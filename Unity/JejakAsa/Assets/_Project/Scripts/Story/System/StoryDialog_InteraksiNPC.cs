@@ -69,7 +69,7 @@ namespace JejakAsa
 
         private void Update()
         {
-            if (playerTransform == null || (UI_MenuSesi.InputBlocked && !isDialogueOpen))
+            if (playerTransform == null || UI_TransisiPerjalanan.IsActive || (UI_MenuSesi.PresentationBlocked && !isDialogueOpen))
                 return;
 
             float dist = Vector3.Distance(transform.position, playerTransform.position);
@@ -245,9 +245,11 @@ namespace JejakAsa
 
         private void OnGUI()
         {
-            if (HidePresentation || UI_MenuSesi.InputBlocked) return;
+            if (HidePresentation || UI_MenuSesi.PresentationBlocked) return;
             UI_TemaVisual.EnsureInitialized();
-            if (isPlayerInRange && !isDialogueOpen && !AnyDialogueOpen && Interaction_AmbilPaketPosko.IsNearestInteraction(this, playerTransform))
+            using var travelTint = UI_TemaVisual.FadeWithTravel();
+            if (isPlayerInRange && !isDialogueOpen && !AnyDialogueOpen && !Interaction_Rumah.AnyMenuOpen &&
+                !Interaction_GerbangPosko.AnyMenuOpen && Interaction_AmbilPaketPosko.IsNearestInteraction(this, playerTransform))
                 UI_TemaVisual.Prompt("Bicara dengan " + characterName);
             if (!isDialogueOpen) return;
             GUI.depth = -100;
@@ -265,7 +267,7 @@ namespace JejakAsa
             if (portrait != null) GUI.DrawTexture(new Rect(r.x + 16, r.y - 22, 168, 242), portrait, ScaleMode.ScaleToFit, true);
             UI_TemaVisual.Fill(new Rect(r.x + 206, r.y + 46, 20, 3), UI_TemaVisual.Clay);
             GUI.Label(new Rect(r.x + 240, r.y + 35, 620, 32), speaker, UI_TemaVisual.LabelStyle);
-            Color color = GUI.color; GUI.color = new Color(1, 1, 1, Mathf.Lerp(.7f, 1, Mathf.Clamp01((Time.unscaledTime - dialogueLineAt) / .16f)));
+            Color color = GUI.color; GUI.color = new Color(1, 1, 1, color.a * Mathf.Lerp(.7f, 1, Mathf.Clamp01((Time.unscaledTime - dialogueLineAt) / .16f)));
             GUI.Label(new Rect(r.x + 206, r.y + 82, 850, 82), text, UI_TemaVisual.DialogueTextStyle);
             GUI.color = color;
             UI_TemaVisual.Rule(r.x + 206, r.y + 175, 886);

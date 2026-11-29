@@ -52,7 +52,7 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
         Assert.That(page.GetValue(menu).ToString(), Is.EqualTo("Main"));
 
         menu.StartNewGame();
-        yield return null;
+        yield return TransitionTest.Wait(KampungPath);
         menu = Object.FindFirstObjectByType<UI_MenuSesi>();
         yield return Press(Key.Escape);
         Assert.That(Time.timeScale, Is.Zero);
@@ -69,7 +69,7 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
     {
         yield return SceneManager.LoadSceneAsync(MenuPath, LoadSceneMode.Single);
         Object.FindFirstObjectByType<UI_MenuSesi>().StartNewGame();
-        yield return null;
+        yield return TransitionTest.Wait(KampungPath);
         Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(KampungPath));
         Mission_PengantaranBantuan player = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
         Assert.That(player, Is.Not.Null);
@@ -84,11 +84,11 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
         yield return Press(Key.Digit4);
         yield return Press(Key.Digit2);
         yield return Press(Key.Digit2);
-        yield return null;
+        yield return TransitionTest.Wait(MenuPath);
         Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(MenuPath));
         Assert.That(Time.timeScale, Is.EqualTo(1f));
         Object.FindFirstObjectByType<UI_MenuSesi>().StartNewGame();
-        yield return null;
+        yield return TransitionTest.Wait(KampungPath);
         Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(KampungPath));
         player = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
         Assert.That(player.PackagesRemaining, Is.EqualTo(3));
@@ -114,6 +114,7 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
             player.SetOutcome(MissionOutcome.Success, "Standalone");
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Press(Key.Enter);
+            yield return TransitionTest.Wait();
             Assert.That(player.Outcome, Is.EqualTo(MissionOutcome.InProgress));
             Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(KampungPath));
 
@@ -121,12 +122,14 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
             player.SetOutcome(MissionOutcome.PartialSuccess, "Retry");
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Press(Key.Space);
+            yield return TransitionTest.Wait();
             Assert.That(player.Outcome, Is.EqualTo(MissionOutcome.InProgress));
             Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.DiLevel));
 
             player.SetOutcome(MissionOutcome.Success, "Complete");
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Press(Key.Enter);
+            yield return TransitionTest.Wait("Posko");
             Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.PoskoLaporan));
             Assert.That(flow.Progress.isLevelCompleted, Is.True);
             Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo("Assets/_Project/Scenes/Posko.unity"));
@@ -184,7 +187,7 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
             Assert.That(flow.CurrentDay, Is.EqualTo(3));
             PlayerPrefs.SetString(keys[4], "not json");
             yield return Press(Key.Digit2);
-            yield return null;
+            yield return TransitionTest.Wait("Rumah");
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Rumah"));
             Assert.That(flow.CurrentDay, Is.EqualTo(3));
             Interaction_Rumah home = Object.FindFirstObjectByType<Interaction_Rumah>();
@@ -198,7 +201,7 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
             Assert.That(PlayerPrefs.GetString(keys[4]), Is.EqualTo("not json"));
             yield return SceneManager.LoadSceneAsync(MenuPath, LoadSceneMode.Single);
             yield return Press(Key.Digit2);
-            yield return null;
+            yield return TransitionTest.Wait("Rumah");
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Rumah"));
             Assert.That(flow.CurrentDay, Is.EqualTo(1));
         }
@@ -231,7 +234,7 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
             Assert.That(flow.CurrentDay, Is.EqualTo(4));
             yield return Press(Key.Digit1);
             yield return Press(Key.Digit2);
-            yield return null;
+            yield return TransitionTest.Wait("Rumah");
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Rumah"));
             Assert.That(flow.CurrentDay, Is.EqualTo(1));
         }
@@ -382,7 +385,7 @@ public sealed class U18MenuIntegrationTests : InputTestFixture
             Assert.That(flow.CurrentDay, Is.EqualTo(4), "Membatalkan muat tidak boleh mengubah progres.");
             yield return Press(Key.Digit1);
             yield return Press(Key.Digit2);
-            yield return null;
+            yield return TransitionTest.Wait("Rumah");
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Rumah"));
             Assert.That(flow.CurrentDay, Is.EqualTo(2));
             Assert.That(PlayerPrefs.GetString(slotKey), Is.EqualTo(save));

@@ -175,8 +175,9 @@ namespace JejakAsa
 
         private void OnGUI()
         {
-            if (UI_MenuSesi.InputBlocked || StoryDialog_InteraksiNPC.AnyDialogueOpen || Interaction_GerbangPosko.AnyMenuOpen) return;
+            if (UI_MenuSesi.PresentationBlocked || StoryDialog_InteraksiNPC.AnyDialogueOpen || Interaction_GerbangPosko.AnyMenuOpen) return;
             UI_TemaVisual.EnsureInitialized();
+            using var travelTint = UI_TemaVisual.FadeWithTravel();
             if (feedbackTimer > 0 && !string.IsNullOrEmpty(feedbackText))
             {
                 Matrix4x4 old=GUI.matrix; float scale=UI_TemaVisual.Scale;

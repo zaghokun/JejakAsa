@@ -15,7 +15,7 @@ internal static class Editor_Kampung_Finishing
     private const string Art = "Assets/_Project/Art/Environment/";
     private const string Folder = Art + "KampungFinishing/";
     private const string RootName = "Kampung_DetailLingkungan";
-    private static readonly float[] CameraSizes = { 7f, 6.75f, 6.5f, 6.3f, 6.3f };
+    private static readonly float[] CameraSizes = { 6.55f, 6.3f, 6.15f, 6.1f, 6.1f };
 
     [MenuItem("Jejak Asa/Level 1–5/Terapkan finishing kampung")]
     internal static void ApplyAll()
@@ -132,7 +132,7 @@ internal static class Editor_Kampung_Finishing
         var camera = roots.SelectMany(root => root.GetComponentsInChildren<Camera>()).Single(item => item.CompareTag("MainCamera"));
         camera.orthographicSize = CameraSizes[level - 1];
         Quaternion view = Quaternion.Euler(32f, camera.transform.eulerAngles.y, 0f);
-        camera.transform.SetPositionAndRotation(player.transform.position + Vector3.up * .22f - (view * Vector3.forward) * 16.5f, view);
+        camera.transform.SetPositionAndRotation(player.transform.position + Vector3.up * .42f - (view * Vector3.forward) * 16.5f, view);
         var settings = new SerializedObject(player);
         settings.FindProperty("initialTimeSeconds").floatValue = Mission_RencanaWilayah.TimeLimit(level);
         settings.ApplyModifiedPropertiesWithoutUndo();

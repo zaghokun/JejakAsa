@@ -72,7 +72,7 @@ namespace JejakAsa
 
         private void Update()
         {
-            if (!controller.enabled)
+            if (!controller.enabled || UI_TransisiPerjalanan.IsActive)
                 return;
             if (transform.position != lastPosition)
                 ReconcilePuddles();

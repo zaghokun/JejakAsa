@@ -14928,7 +14928,7 @@ Camera:
   far clip plane: 150
   field of view: 60
   orthographic: 1
-  orthographic size: 6.3
+  orthographic size: 6.1
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -14953,7 +14953,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: -0.25465575, y: 0.367859, z: -0.10548187, w: -0.88809}
-  m_LocalPosition: {x: -2.1055994, y: 9.963668, z: -20.894398}
+  m_LocalPosition: {x: -2.1055994, y: 10.16367, z: -20.894398}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -139,13 +139,8 @@ namespace JejakAsa
             StoryFlow_PengaturAlur.Instance.Progress.isThreatForeshadowDone = true;
             Finish();
         }
-        private IEnumerator FadeTo(float target, float seconds)
-        {
-            float from = fade;
-            for (float t = 0; t < seconds; t += Time.unscaledDeltaTime)
-            { fade = Mathf.Lerp(from, target, t / seconds); yield return null; }
-            fade = target;
-        }
+        private IEnumerator FadeTo(float target, float seconds) =>
+            UI_TransisiPerjalanan.Fade(fade, target, seconds, value => fade = value);
         private void RestoreWorldAndCamera()
         {
             if (cinematicSets != null) cinematicSets.SetActive(false);

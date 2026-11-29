@@ -9,7 +9,8 @@ namespace JejakAsa
     {
         // warna hybrid (menu kampung + aksen pixel)
         public static readonly Color Ink = Hex(0x45332A), Muted = Hex(0x7A6A55), Paper = Hex(0xF3EEE0), Linen = Hex(0xE3D9C2), Green = Hex(0x2B6E5E), Clay = Hex(0xC4553A), Gold = Hex(0xE0A040), Line = Hex(0xD8CCB0);
-        public static float Scale => Mathf.Max(0.1f, Mathf.Min(Screen.width / 1280f, Screen.height / 720f));
+        public static readonly Vector2 ReferenceResolution = new Vector2(1440f, 810f);
+        public static float Scale => Mathf.Max(0.1f, Mathf.Min(Screen.width / ReferenceResolution.x, Screen.height / ReferenceResolution.y));
         public static Texture2D ShadowTex, CardTex, DimTex, InnerBoxTex, BannerInfoTex, BannerSuccessTex, BannerFailTex, OutcomeSuccessTex, OutcomePartialTex, OutcomeFailTex;
         public static GUIStyle CardStyle, InnerBoxStyle, RibbonStyle, TimerStyle, LabelStyle, SubLabelStyle, BannerStyle, OutcomeHeaderStyle, OutcomeDescStyle, StatLeftStyle, StatRightStyle, HintStyle, TealBtnStyle, CoralBtnStyle, AmberBtnStyle, LockedBtnStyle, DialogueTextStyle;
         public static GUIStyle Title, Display, Eyebrow, Body, Small, White, ButtonLabel;
@@ -52,7 +53,9 @@ namespace JejakAsa
             berlian = Resources.Load<Texture2D>("JejakAsaUI/Hybrid/berlian");
             CardTex = Rounded(Paper); InnerBoxTex = Rounded(Linen);
             ShadowTex = Rounded(new Color(0.10f, 0.07f, 0.04f, 0.22f));
-            DimTex = Rounded(new Color(0.10f, 0.07f, 0.04f, 0.72f));
+            DimTex = new Texture2D(1, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
+            DimTex.SetPixel(0, 0, new Color(.10f, .07f, .04f, .72f));
+            DimTex.Apply(false, true);
             BannerInfoTex = Rounded(Linen); BannerSuccessTex = Rounded(Hex(0xDCEADF)); BannerFailTex = Rounded(Hex(0xF3DED4));
             OutcomeSuccessTex = Rounded(Green); OutcomePartialTex = Rounded(Hex(0x8B602A)); OutcomeFailTex = Rounded(Clay);
             CardStyle = PanelStyle(CardTex); InnerBoxStyle = PanelStyle(InnerBoxTex); shadowStyle = PanelStyle(ShadowTex);
@@ -86,7 +89,29 @@ namespace JejakAsa
             var s = Text(17, ink, true, TextAnchor.MiddleCenter);
             s.normal.background = Rounded(fill); s.hover.background = Rounded(Color.Lerp(fill, Gold, .17f)); s.focused.background = s.hover.background; s.active.background = Rounded(Color.Lerp(fill, Ink, .15f)); s.border = new RectOffset(12,12,12,12); return s;
         }
-        public static void Fill(Rect r, Color c) { Color old = GUI.color; GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = old; }
+        public static void Fill(Rect r, Color c)
+        {
+            Color old = GUI.color;
+            c.a *= UI_TransisiPerjalanan.PresentationOpacity;
+            GUI.color = c;
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = old;
+        }
+
+        internal readonly struct TravelTint : System.IDisposable
+        {
+            private readonly Color previous;
+
+            internal TravelTint(float opacity)
+            {
+                previous = GUI.color;
+                GUI.color = new Color(previous.r, previous.g, previous.b, previous.a * opacity);
+            }
+
+            public void Dispose() => GUI.color = previous;
+        }
+
+        internal static TravelTint FadeWithTravel() => new TravelTint(UI_TransisiPerjalanan.PresentationOpacity);
         public static void Card(Rect r, bool inset = false)
         {
             EnsureInitialized();
@@ -99,7 +124,7 @@ namespace JejakAsa
         public static bool Button(Rect r, string text, GUIStyle style) => Button(r, new GUIContent(text), style);
         public static bool Button(Rect r, GUIContent text, GUIStyle style, bool highlightOnHover = true)
         {
-            bool hover = r.Contains(Event.current.mousePosition);
+            bool hover = !UI_TransisiPerjalanan.IsActive && r.Contains(Event.current.mousePosition);
             bool highlighted = highlightOnHover && GUI.enabled && hover && style == AmberBtnStyle;
             bool primary = style == TealBtnStyle || style == CoralBtnStyle || highlighted;
             bool ditekan = hover && GUIUtility.hotControl != 0;
@@ -123,7 +148,7 @@ namespace JejakAsa
             Rect labelRect = new Rect(r.x+26,r.y-4,r.width-52,r.height);
             if (style == LockedBtnStyle) Ikon(new Rect(r.x+14,r.y+(r.height-22)/2-4,18,18),"kunci",Muted);
             if (!string.IsNullOrEmpty(text.text)) GUI.Label(labelRect,text,primary ? centeredWhite : centeredInk);
-            return clicked;
+            return clicked && !UI_TransisiPerjalanan.IsActive;
         }
         private static GUIStyle centeredWhite, centeredInk;
         private static Texture2D kartuTex, tombolKrem, tombolTeal, tombolTekan, tombolBata, tombolAbu, pitaGelap, tombolE, berlian;
@@ -157,6 +182,27 @@ namespace JejakAsa
             GUI.color = old;
         }
         public static void Rule(float x, float y, float width) => Fill(new Rect(x,y,width,1), Line);
+
+        internal static bool SaveSlotButton(Rect row, int shortcut, int slot, bool selected = false, bool hoverSelect = true)
+        {
+            var meta = StoryFlow_PengaturAlur.GetSlotMeta(slot);
+            bool highlight = selected || (hoverSelect && row.Contains(Event.current.mousePosition));
+            var style = highlight ? TealBtnStyle : AmberBtnStyle;
+            if (Button(row, GUIContent.none, style, false)) return true;
+            GUI.Label(new Rect(row.x + 19, row.y, 28, row.height), shortcut.ToString(), highlight ? White : Small);
+            GUI.Label(new Rect(row.x + 56, row.y + 6, row.width - 76, 25),
+                $"Slot 0{slot}", highlight ? White : ButtonLabel);
+            string details = !meta.exists ? "Belum tersimpan" : meta.day == 0 ? "Data tidak terbaca" : $"Hari {meta.day} / 5";
+            if (meta.day > 0 && !string.IsNullOrWhiteSpace(meta.timestamp) && meta.timestamp != "-")
+                details += $"  ·  {meta.timestamp}";
+            GUI.Label(new Rect(row.x + 56, row.y + 33, row.width - 76, 22),
+                details, highlight ? SlotDetailSelected : Small);
+            return false;
+        }
+
+        private static GUIStyle slotDetailSelected;
+        private static GUIStyle SlotDetailSelected => slotDetailSelected ??= Text(16, Paper);
+
         public static void Header(Rect r, string category, string title, string description, Texture2D artwork = null)
         {
             Card(r);

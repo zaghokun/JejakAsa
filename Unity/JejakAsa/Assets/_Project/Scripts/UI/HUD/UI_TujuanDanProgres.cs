@@ -55,9 +55,10 @@ namespace JejakAsa
 
         private void OnGUI()
         {
-            if (UI_MenuSesi.InputBlocked || Interaction_Rumah.AnyMenuOpen || Interaction_GerbangPosko.AnyMenuOpen || StoryDialog_InteraksiNPC.AnyDialogueOpen ||
+            if (UI_MenuSesi.PresentationBlocked || Interaction_Rumah.AnyMenuOpen || Interaction_GerbangPosko.AnyMenuOpen || StoryDialog_InteraksiNPC.AnyDialogueOpen ||
                 (interaction != null && (interaction.IsDialogueOpen || interaction.IsOutcomeOpen))) return;
             UI_TemaVisual.EnsureInitialized();
+            using var travelTint = UI_TemaVisual.FadeWithTravel();
             Matrix4x4 old = GUI.matrix;
             float scale = UI_TemaVisual.Scale;
             GUI.matrix = old * Matrix4x4.Scale(new Vector3(scale, scale, 1));
@@ -66,38 +67,40 @@ namespace JejakAsa
             bool inLevel = progress.currentPhase == DayPhase.DiLevel && interaction != null;
             GUI.depth = -50;
             float entrance = 10 * (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((Time.unscaledTime - changedAt) / .22f)));
-            Rect r = new Rect(28 - entrance, 28, 354, inLevel ? 188 : 132);
+            bool deliveryActive = inLevel && interaction.IsMissionActive;
+            Rect r = new Rect(28 - entrance, 28, 328, deliveryActive ? 144 : 104);
             UI_TemaVisual.Card(r);
-            UI_TemaVisual.Fill(new Rect(r.x, r.y + 18, 4, r.height - 36), UI_TemaVisual.Clay);
-            GUI.Label(new Rect(r.x + 24, r.y + 18, 306, 20), inLevel ? "MISI PENGANTARAN" : "CATATAN RELAWAN / TUJUAN", UI_TemaVisual.Eyebrow);
-            GUI.Label(new Rect(r.x + 24, r.y + 50, 306, 60), objective ?? GetObjective(progress), UI_TemaVisual.LabelStyle);
-            if (inLevel)
+            UI_TemaVisual.Fill(new Rect(r.x, r.y + 16, 4, r.height - 32), UI_TemaVisual.Clay);
+            string category = deliveryActive ? "MISI PENGANTARAN" : inLevel ? "TUJUAN BERIKUTNYA" : "CATATAN RELAWAN / TUJUAN";
+            GUI.Label(new Rect(r.x + 20, r.y + 14, 288, 20), category, UI_TemaVisual.Eyebrow);
+            GUI.Label(new Rect(r.x + 20, r.y + 42, 288, 48), objective ?? GetObjective(progress), UI_TemaVisual.LabelStyle);
+            if (deliveryActive)
             {
-                UI_TemaVisual.Rule(r.x + 24, r.y + 116, 306);
-                UI_TemaVisual.Ikon(new Rect(r.x + 24, r.y + 134, 18, 18), "paket", UI_TemaVisual.Clay); // ikon paket
+                UI_TemaVisual.Rule(r.x + 20, r.y + 94, 288);
+                UI_TemaVisual.Ikon(new Rect(r.x + 20, r.y + 106, 16, 16), "paket", UI_TemaVisual.Clay);
                 int goal = interaction.PackageGoal;
-                GUI.Label(new Rect(r.x + 48, r.y + 133, 282, 22), $"Terantar {interaction.DeliveredCount} / {goal}     ·     Bekal {interaction.PackagesRemaining} paket", UI_TemaVisual.Small);
-                float segment = 306f / Mathf.Max(1, goal);
+                GUI.Label(new Rect(r.x + 45, r.y + 103, 263, 20), $"Terantar {interaction.DeliveredCount} / {goal}  ·  Bekal {interaction.PackagesRemaining} paket", UI_TemaVisual.Small);
+                float segment = 288f / Mathf.Max(1, goal);
                 for (int i = 0; i < goal; i++)
-                    UI_TemaVisual.Fill(new Rect(r.x + 24 + i * segment, r.y + 165, segment - 5, 5),
+                    UI_TemaVisual.Fill(new Rect(r.x + 20 + i * segment, r.y + 129, segment - 5, 4),
                         i < interaction.DeliveredCount ? UI_TemaVisual.Green : UI_TemaVisual.Linen);
             }
-            Rect day = new Rect(sw - 250, 28, 222, 84);
+            Rect day = new Rect(sw - 228, 28, 200, 72);
             UI_TemaVisual.Card(day);
             var waktu = StoryLingkungan_Waktu.WaktuCerita(progress);
             string waktuHud = waktu == WaktuLingkungan.SiangMendung ? "SIANG" : waktu.ToString().ToUpperInvariant();
-            GUI.Label(new Rect(day.x + 20, day.y + 12, 184, 20), $"HARI {progress.currentDay} / 5  ·  {waktuHud}", UI_TemaVisual.Eyebrow);
-            GUI.Label(new Rect(day.x + 20, day.y + 38, 184, 28), inLevel ? "Wilayah " + progress.currentLevel : UI_TemaVisual.PhaseName(progress.currentPhase), UI_TemaVisual.Body);
-            if (inLevel && interaction.IsMissionActive)
+            GUI.Label(new Rect(day.x + 16, day.y + 9, 168, 20), $"HARI {progress.currentDay} / 5  ·  {waktuHud}", UI_TemaVisual.Eyebrow);
+            GUI.Label(new Rect(day.x + 16, day.y + 34, 168, 28), inLevel ? "Wilayah " + progress.currentLevel : UI_TemaVisual.PhaseName(progress.currentPhase), UI_TemaVisual.Body);
+            if (deliveryActive)
             {
-                Rect timer = new Rect(sw - 250, 124, 222, 104);
+                Rect timer = new Rect(day.x, day.yMax + 10, day.width, 84);
                 UI_TemaVisual.Card(timer);
                 bool urgent = interaction.TimeRemaining <= 30;
-                UI_TemaVisual.Ikon(new Rect(timer.x + 20, timer.y + 15, 18, 18), "timer", urgent ? UI_TemaVisual.Clay : UI_TemaVisual.Green); // ikon timer
-                GUI.Label(new Rect(timer.x + 44, timer.y + 14, 160, 20), urgent ? "SEGERA SELESAIKAN" : "SISA WAKTU", UI_TemaVisual.Eyebrow);
+                UI_TemaVisual.Ikon(new Rect(timer.x + 16, timer.y + 10, 16, 16), "timer", urgent ? UI_TemaVisual.Clay : UI_TemaVisual.Green);
+                GUI.Label(new Rect(timer.x + 39, timer.y + 9, 149, 20), urgent ? "SEGERA SELESAIKAN" : "SISA WAKTU", UI_TemaVisual.Eyebrow);
                 GUIStyle timerStyle = urgent ? dangerTime : UI_TemaVisual.TimerStyle;
                 if (timerStyle == null) timerStyle = dangerTime = UI_TemaVisual.Text(30, UI_TemaVisual.Clay, true, TextAnchor.MiddleCenter);
-                GUI.Label(new Rect(timer.x + 20, timer.y + 40, 182, 48), interaction.FormattedTimeRemaining, timerStyle);
+                GUI.Label(new Rect(timer.x + 16, timer.y + 32, 168, 38), interaction.FormattedTimeRemaining, timerStyle);
             }
             GUI.Label(new Rect(28, sh - 34, 500, 20), "WASD  Bergerak     Shift  Berlari     E  Interaksi", UI_TemaVisual.Small);
             GUI.Label(new Rect(sw - 128, sh - 34, 100, 20), "Esc  Jeda", UI_TemaVisual.Small);

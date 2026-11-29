@@ -58,7 +58,7 @@ namespace JejakAsa
         internal static void StylePrompt(GameObject panel, TMP_Text label)
         {
             CanvasScaler scaler = panel.GetComponentInParent<CanvasScaler>();
-            if (scaler != null) { scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1280,720); scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; }
+            if (scaler != null) { scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = UI_TemaVisual.ReferenceResolution; scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; }
             var promptBackground = panel.GetComponent<Image>(); if (promptBackground != null) { promptBackground.color = Color.white; promptBackground.sprite = UI_TemaVisual.HybridSprite("pita_gelap", new Vector4(8,10,8,6)); promptBackground.type = Image.Type.Sliced; }
             RectTransform r = panel.GetComponent<RectTransform>();
             r.anchorMin = r.anchorMax = new Vector2(.5f,0); r.pivot = new Vector2(.5f,0);

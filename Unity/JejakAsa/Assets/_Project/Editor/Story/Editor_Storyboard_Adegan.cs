@@ -138,8 +138,9 @@ internal static class Editor_Storyboard_Adegan
         {
             var deddy = Find(scene, "Mr_Deddy_Boss");
             var jaya = Find(scene, "Warga_02_Graybox");
-            SetBeat(0, "L3-05", "Temui Deddy di ujung gang", "Hadapi Deddy", 10.4f, 6.2f,
-                new[] { "L3-05" }, (deddy, 11.7f, 6.2f));
+            SetBeat(0, "L3-05", "Temui Deddy di jalan depan rumah timur", "Bicara dengan Deddy", 10.4f, 4.15f,
+                new[] { "L3-05" }, (deddy, 11.7f, 4.15f));
+            beats.GetArrayElementAtIndex(0).FindPropertyRelative("markerTitle").stringValue = "Deddy";
             SetBeat(1, "L3-07", "Temui Pak Jaya di jalan samping", "Tanya jalur pulang kepada Pak Jaya", 3f, 6.2f,
                 new[] { "L3-07" });
             SetBeat(2, "L3-08", "Ikuti jalan samping ke arah barat", "Lanjut melewati gang", -8.5f, 5.8f,

@@ -36,6 +36,7 @@ public class UI_MenuUtama : MonoBehaviour
 
     float[] posisiAwalX;
     Vector2 posisiMouseTadi;
+    readonly Vector3[] pojokPenanda = new Vector3[4];
     Color warnaKrem = new Color(0.98f, 0.96f, 0.90f);
     Color warnaTinta = new Color(0.27f, 0.20f, 0.16f);
 
@@ -51,6 +52,7 @@ public class UI_MenuUtama : MonoBehaviour
         posisiAwalX = new float[tombol.Length];
         for (int i = 0; i < tombol.Length; i++)
         {
+            tombol[i].transition = Selectable.Transition.None;
             posisiAwalX[i] = tombol[i].GetComponent<RectTransform>().anchoredPosition.x;
         }
     }
@@ -61,6 +63,22 @@ public class UI_MenuUtama : MonoBehaviour
 
         string halaman = sesi.HalamanSekarang;
         int jumlah = sesi.JumlahPilihan;
+        var mouse = Mouse.current;
+        Vector2 posisiMouse = mouse != null ? mouse.position.ReadValue() : posisiMouseTadi;
+        int hover = -1;
+        if (mouse != null)
+        {
+            for (int i = 0; i < jumlah && i < tombol.Length; i++)
+            {
+                if (!RectTransformUtility.RectangleContainsScreenPoint((RectTransform)tombol[i].transform, posisiMouse, null))
+                    continue;
+                hover = i;
+                break;
+            }
+            if (hover >= 0 && (posisiMouse != posisiMouseTadi || mouse.leftButton.wasPressedThisFrame))
+                sesi.SorotPilihan(hover);
+            posisiMouseTadi = posisiMouse;
+        }
         int dipilih = sesi.PilihanSekarang;
 
         // ===== papan miring =====
@@ -98,7 +116,8 @@ public class UI_MenuUtama : MonoBehaviour
             RectTransform rt = tombol[i].GetComponent<RectTransform>();
             if (i == dipilih)
             {
-                gambar.sprite = gambarTeal;
+                gambar.sprite = hover == i && mouse != null && mouse.leftButton.isPressed && gambarTekan != null
+                    ? gambarTekan : gambarTeal;
                 tulisanTombol[i].color = warnaKrem;
                 ikon[i].color = warnaKrem;
                 // geser dikit ke kanan
@@ -113,31 +132,6 @@ public class UI_MenuUtama : MonoBehaviour
                 float x = Mathf.Lerp(rt.anchoredPosition.x, posisiAwalX[i], Time.unscaledDeltaTime * 14);
                 rt.anchoredPosition = new Vector2(x, rt.anchoredPosition.y);
             }
-
-            SpriteState ss = tombol[i].spriteState;
-            ss.highlightedSprite = gambarTeal;
-            ss.selectedSprite = gambarTeal;
-            ss.pressedSprite = gambarTekan;
-            tombol[i].spriteState = ss;
-        }
-
-        // ===== mouse =====
-        // mouse digeser ke atas tombol -> tombolnya jadi kepilih
-        if (Mouse.current != null)
-        {
-            Vector2 posMouse = Mouse.current.position.ReadValue();
-            if (posMouse != posisiMouseTadi)
-            {
-                for (int i = 0; i < jumlah && i < tombol.Length; i++)
-                {
-                    RectTransform rt = tombol[i].GetComponent<RectTransform>();
-                    if (RectTransformUtility.RectangleContainsScreenPoint(rt, posMouse, null))
-                    {
-                        sesi.SorotPilihan(i);
-                    }
-                }
-            }
-            posisiMouseTadi = posMouse;
         }
 
         // jangan biarin EventSystem nyimpen tombol kepilih,
@@ -151,11 +145,10 @@ public class UI_MenuUtama : MonoBehaviour
         if (dipilih >= 0 && dipilih < jumlah && dipilih < tombol.Length)
         {
             RectTransform rtDipilih = tombol[dipilih].GetComponent<RectTransform>();
-            Vector3[] pojok = new Vector3[4];
-            rtDipilih.GetWorldCorners(pojok);
-            float tengahY = (pojok[0].y + pojok[1].y) / 2 + 4;
+            rtDipilih.GetWorldCorners(pojokPenanda);
+            float tengahY = (pojokPenanda[0].y + pojokPenanda[1].y) / 2 + 4;
             float naikTurun = Mathf.Sin(Time.unscaledTime * 4) * 4;
-            penanda.position = new Vector3(pojok[0].x - 26, tengahY + naikTurun, 0);
+            penanda.position = new Vector3(pojokPenanda[0].x - 26, tengahY + naikTurun, 0);
             penanda.gameObject.SetActive(true);
         }
         else

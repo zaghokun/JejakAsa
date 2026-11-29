@@ -59,8 +59,8 @@ public sealed class PoskoFlowIntegrationTests : InputTestFixture
                 });
                 yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Posko.unity", LoadSceneMode.Single);
                 Object.FindFirstObjectByType<Interaction_GerbangPosko>().TryDepartToLevel();
-                yield return null;
                 string expected = level == 1 ? "Kampung" : $"Kampung_L{level}";
+                yield return TransitionTest.Wait(expected);
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(expected));
                 Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.DiLevel));
                 var house = GameObject.Find("Rumah_01");
@@ -164,7 +164,7 @@ public sealed class PoskoFlowIntegrationTests : InputTestFixture
             flow.LastSpawnPoint = null;
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Rumah.unity", LoadSceneMode.Single);
             Object.FindFirstObjectByType<Interaction_Rumah>().TryExitToPosko();
-            yield return null;
+            yield return TransitionTest.Wait("Posko");
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Posko"));
             Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.PoskoBriefing));
 
@@ -196,7 +196,7 @@ public sealed class PoskoFlowIntegrationTests : InputTestFixture
             yield return null;
             yield return Press(Key.E);
             yield return Press(Key.Digit1);
-            yield return null;
+            yield return TransitionTest.Wait("Kampung");
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Kampung"));
             Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.DiLevel));
             var delivery = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
@@ -217,7 +217,7 @@ public sealed class PoskoFlowIntegrationTests : InputTestFixture
             Assert.That(delivery.Outcome, Is.EqualTo(MissionOutcome.Success));
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Press(Key.Enter);
-            yield return null;
+            yield return TransitionTest.Wait("Posko");
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Posko"));
             Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.PoskoLaporan));
 
@@ -240,7 +240,7 @@ public sealed class PoskoFlowIntegrationTests : InputTestFixture
             yield return null;
             yield return Press(Key.E);
             yield return Press(Key.Digit2);
-            yield return null;
+            yield return TransitionTest.Wait("Rumah");
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Rumah"));
             Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.RumahMalam));
         }

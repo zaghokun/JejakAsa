@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace JejakAsa
 {
@@ -117,21 +116,21 @@ namespace JejakAsa
                 return;
             }
 
-            if (StoryFlow_PengaturAlur.Instance != null && !string.IsNullOrEmpty(spawnPointKey))
+            UI_TransisiPerjalanan.PindahScene(targetScenePath, () =>
             {
-                StoryFlow_PengaturAlur.Instance.LastSpawnPoint = spawnPointKey;
-            }
-
-            Debug.Log($"[Interaction_PintuKampung] Memuat scene {targetScenePath}...");
-            SceneManager.LoadScene(targetScenePath, LoadSceneMode.Single);
+                if (!string.IsNullOrEmpty(spawnPointKey))
+                    StoryFlow_PengaturAlur.Instance.LastSpawnPoint = spawnPointKey;
+                return true;
+            });
         }
 
         private void OnGUI()
         {
-            if (!isPlayerNear || UI_MenuSesi.InputBlocked)
+            if (!isPlayerNear || UI_MenuSesi.PresentationBlocked)
                 return;
 
             UI_TemaVisual.EnsureInitialized();
+            using var travelTint = UI_TemaVisual.FadeWithTravel();
 
             float pW = 280f;
             float pH = 44f;

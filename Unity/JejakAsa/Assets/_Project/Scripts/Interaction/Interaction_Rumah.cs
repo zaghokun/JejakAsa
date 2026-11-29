@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using System.Linq;
 
 namespace JejakAsa
@@ -149,9 +148,13 @@ namespace JejakAsa
         {
             if (StoryFlow_PengaturAlur.Instance.CanGoToPoskoFromHome(out string reason))
             {
-                StoryFlow_PengaturAlur.Instance.GoToPoskoFromHome();
-                StoryFlow_PengaturAlur.Instance.LastSpawnPoint = "RumahVicky";
-                SceneManager.LoadScene(poskoScenePath, LoadSceneMode.Single);
+                UI_TransisiPerjalanan.PindahScene(poskoScenePath, () =>
+                {
+                    var flow = StoryFlow_PengaturAlur.Instance;
+                    if (!flow.GoToPoskoFromHome()) return false;
+                    flow.LastSpawnPoint = "RumahVicky";
+                    return true;
+                });
             }
             else
             {
@@ -174,11 +177,15 @@ namespace JejakAsa
                     isBedMenuOpen = true;
                     return;
                 }
-                StoryFlow_PengaturAlur.Instance.RestAndAdvanceDay();
-                CloseBedMenu();
-                ShowNotice(StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.Tamat
-                    ? "Kelima level selesai! Tekan Esc untuk kembali ke menu utama."
-                    : $"Selamat pagi! Memasuki Hari ke-{StoryFlow_PengaturAlur.Instance.CurrentDay}.");
+                UI_TransisiPerjalanan.TutupLalu(() =>
+                {
+                    var flow = StoryFlow_PengaturAlur.Instance;
+                    if (!flow.RestAndAdvanceDay()) return;
+                    CloseBedMenu();
+                    ShowNotice(flow.CurrentPhase == DayPhase.Tamat
+                        ? "Kelima level selesai!"
+                        : $"Selamat pagi! Memasuki Hari ke-{flow.CurrentDay}.");
+                }, .36f, .56f);
             }
             else
             {
@@ -213,22 +220,23 @@ namespace JejakAsa
         private void SaveSlot(int slot)
         {
             var flow = StoryFlow_PengaturAlur.Instance;
-            bool saved = restOnSave ? flow.RestAndSave(slot) : flow.SaveGame(slot);
-            if (saved)
+            if (restOnSave)
             {
-                if (restOnSave)
+                UI_TransisiPerjalanan.TutupLalu(() =>
                 {
+                    if (!flow.RestAndSave(slot))
+                    {
+                        ShowNotice("Penyimpanan gagal. Progres belum tersimpan. Coba lagi.");
+                        return;
+                    }
                     restOnSave = false;
                     CloseBedMenu();
                     ShowNotice($"Permainan tersimpan. Hari {flow.CurrentDay} — Level {flow.CurrentLevel} terbuka.");
-                }
-                else
-                    ShowNotice($"Progres berhasil disimpan ke Slot {slot}!");
+                }, .36f, .56f);
+                return;
             }
-            else
-            {
-                ShowNotice("Penyimpanan gagal. Progres belum tersimpan. Coba lagi.");
-            }
+            ShowNotice(flow.SaveGame(slot) ? $"Progres berhasil disimpan ke Slot {slot}!"
+                : "Penyimpanan gagal. Progres belum tersimpan. Coba lagi.");
         }
 
         private void CloseBedMenu()
@@ -260,10 +268,13 @@ namespace JejakAsa
         public void ConfirmEnding()
         {
             if (!confirmingEnding || Time.unscaledTime - bedOpenedAt < .35f) return;
-            if (!StoryFlow_PengaturAlur.Instance.RestAndAdvanceDay()) return;
-            CancelEnding();
-            if (playerTransform != null && playerTransform.TryGetComponent(out Player_Gerak movement))
-                movement.enabled = false;
+            UI_TransisiPerjalanan.TutupLalu(() =>
+            {
+                if (!StoryFlow_PengaturAlur.Instance.RestAndAdvanceDay()) return;
+                CancelEnding();
+                if (playerTransform != null && playerTransform.TryGetComponent(out Player_Gerak movement))
+                    movement.enabled = false;
+            }, .36f, .56f);
         }
 
         private void ShowNotice(string msg)
@@ -274,9 +285,10 @@ namespace JejakAsa
 
         private void OnGUI()
         {
-            if (UI_MenuSesi.InputBlocked || StoryDialog_InteraksiNPC.AnyDialogueOpen ||
+            if (UI_MenuSesi.PresentationBlocked || StoryDialog_InteraksiNPC.AnyDialogueOpen ||
                 StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.Tamat) return;
             UI_TemaVisual.EnsureInitialized();
+            using var travelTint = UI_TemaVisual.FadeWithTravel();
             if (!isBedMenuOpen)
             {
                 if (nearDoor) UI_TemaVisual.Prompt("Keluar menuju posko");
@@ -298,11 +310,14 @@ namespace JejakAsa
                     GUI.matrix = old;
                     return;
                 }
-                Rect r = new Rect((sw-660)/2,(sh-644)/2,660,644);
                 bool overwrite = pendingSaveSlot != 0;
+                float height = overwrite ? 432f : restOnSave ? 520f : 646f;
+                Rect r = new Rect((sw - 680f) / 2, (sh - height) / 2, 680f, height);
+                float left = r.x + 56f;
+                float contentWidth = r.width - 112f;
                 var flow = StoryFlow_PengaturAlur.Instance;
                 bool storyRest = flow.Progress.usesCampaignStoryboard && flow.CurrentPhase == DayPhase.RumahMalam && flow.CurrentDay < 5;
-                string title = overwrite ? "Simpan jejak yang baru?" : restOnSave ? "Pilih slot penyimpanan" : "Pulang untuk melangkah.";
+                string title = overwrite ? "Simpan jejak yang baru?" : restOnSave ? "Pilih slot penyimpanan" : "Simpan perjalanan";
                 string subtitle = overwrite ? "Catatan lama pada slot ini akan diganti."
                     : restOnSave ? "Simpan dan istirahat? Hari berikutnya akan dimulai."
                     : storyRest ? StoryKampanye_Pengantaran.RestLine(flow.CurrentDay)
@@ -310,31 +325,37 @@ namespace JejakAsa
                 UI_TemaVisual.Header(r,"RUMAH VICKY / HARI " + flow.CurrentDay,title,subtitle);
                 if (overwrite)
                 {
-                    UI_TemaVisual.Card(new Rect(r.x+28,r.y+198,604,100),true);
-                    GUI.Label(new Rect(r.x+48,r.y+218,564,58),"Slot 0"+pendingSaveSlot+" akan ditimpa. Pilihan ini tidak dapat dibatalkan setelah disimpan.",UI_TemaVisual.Body);
-                    if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+338,604,54),"1. Kembali",UI_TemaVisual.AmberBtnStyle)) pendingSaveSlot=0;
-                    if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+406,604,54),"2. Ya, simpan di slot ini",UI_TemaVisual.CoralBtnStyle)) ConfirmSave();
+                    GUI.Label(new Rect(left, r.y + 206f, contentWidth, 42f),
+                        $"Ganti catatan perjalanan pada Slot 0{pendingSaveSlot}?", UI_TemaVisual.Body);
+                    if (UI_TemaVisual.Button(new Rect(left, r.y + 266f, contentWidth, 48f),
+                        "1. Kembali", UI_TemaVisual.AmberBtnStyle)) pendingSaveSlot = 0;
+                    if (UI_TemaVisual.Button(new Rect(left, r.y + 328f, contentWidth, 48f),
+                        "2. Ya, simpan di slot ini", UI_TemaVisual.CoralBtnStyle)) ConfirmSave();
                 }
                 else
                 {
                     bool canRest=flow.CanRestAndAdvanceDay(out string reason);
                     if (!restOnSave)
                     {
-                        if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+214,604,54),storyRest?"1. Simpan dan istirahat":"1. Istirahat & sambut hari berikutnya",canRest?UI_TemaVisual.TealBtnStyle:UI_TemaVisual.LockedBtnStyle)) TryRestAndAdvanceDay();
-                        GUI.Label(new Rect(r.x+32,r.y+276,596,36),canRest?"Semua urusan hari ini selesai. Kamu berhak beristirahat.":reason,UI_TemaVisual.Small);
+                        if (UI_TemaVisual.Button(new Rect(left, r.y + 208f, contentWidth, 50f),
+                            storyRest ? "1. Simpan dan istirahat" : "1. Istirahat & sambut hari berikutnya",
+                            canRest ? UI_TemaVisual.TealBtnStyle : UI_TemaVisual.LockedBtnStyle)) TryRestAndAdvanceDay();
+                        GUI.Label(new Rect(left, r.y + 268f, contentWidth, 38f),
+                            canRest ? "Semua urusan hari ini selesai. Kamu berhak beristirahat." : reason, UI_TemaVisual.Small);
                     }
-                    for(int slot=1;slot<=3;slot++)
+                    float firstRow = r.y + (restOnSave ? 208f : 322f);
+                    for (int slot = 1; slot <= 3; slot++)
                     {
-                        var meta=StoryFlow_PengaturAlur.GetSlotMeta(slot);
-                        Rect row=new Rect(r.x+28,r.y+322+(slot-1)*70,604,58);
-                        if(UI_TemaVisual.Button(row,GUIContent.none,UI_TemaVisual.AmberBtnStyle)) DoSave(slot);
-                        GUI.Label(new Rect(row.x+18,row.y+5,520,25),(slot+1)+". Simpan / Slot 0"+slot,row.Contains(Event.current.mousePosition)?UI_TemaVisual.White:UI_TemaVisual.ButtonLabel);
-                        GUI.Label(new Rect(row.x+18,row.y+31,560,20),meta.exists?"Hari "+meta.day+"  ·  "+meta.timestamp:"Belum tersimpan",UI_TemaVisual.Small);
+                        Rect row = new Rect(left, firstRow + (slot - 1) * 72f, contentWidth, 62f);
+                        if (UI_TemaVisual.SaveSlotButton(row, slot + 1, slot)) DoSave(slot);
                     }
-                    if(UI_TemaVisual.Button(new Rect(r.x+28,r.y+542,604,44),restOnSave?"5. Kembali":"5. Kembali ke rumah",UI_TemaVisual.AmberBtnStyle)) CloseBedMenu();
+                    if (UI_TemaVisual.Button(new Rect(left, firstRow + 220f, contentWidth, 46f),
+                        restOnSave ? "5. Kembali" : "5. Kembali ke rumah", UI_TemaVisual.AmberBtnStyle)) CloseBedMenu();
                 }
-                UI_TemaVisual.Rule(r.x+28,r.y+597,604);
-                GUI.Label(new Rect(r.x+28,r.y+609,604,20),overwrite?"1  Kembali     2  Simpan     Esc  Batal":"1–5  Pilih     Esc  Kembali",UI_TemaVisual.HintStyle);
+                UI_TemaVisual.Rule(left, r.yMax - 40f, contentWidth);
+                GUI.Label(new Rect(left, r.yMax - 35f, contentWidth, 24f),
+                    overwrite ? "1  Kembali     2  Simpan     Esc  Batal"
+                        : restOnSave ? "2–4  Pilih slot     Esc  Kembali" : "1–5  Pilih     Esc  Kembali", UI_TemaVisual.HintStyle);
             }
             if(!string.IsNullOrEmpty(feedbackNotice))
             {

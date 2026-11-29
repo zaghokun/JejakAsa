@@ -43,7 +43,7 @@ public class UI_PenutupCerita : MonoBehaviour
         if (!lagiBuka && !udahDitutup && gm.CurrentPhase == DayPhase.Tamat)
         {
             // tunggu menu lain ketutup dulu
-            if (!Interaction_Rumah.AnyMenuOpen && !StoryDialog_InteraksiNPC.AnyDialogueOpen && !UI_MenuSesi.InputBlocked)
+            if (!Interaction_Rumah.AnyMenuOpen && !StoryDialog_InteraksiNPC.AnyDialogueOpen && !UI_MenuSesi.PresentationBlocked)
             {
                 lagiBuka = true;
                 waktuBuka = Time.unscaledTime;
@@ -53,7 +53,7 @@ public class UI_PenutupCerita : MonoBehaviour
             }
         }
 
-        if (lagiBuka && Keyboard.current != null &&
+        if (lagiBuka && !UI_TransisiPerjalanan.IsActive && Keyboard.current != null &&
             Time.unscaledTime - waktuBuka >= (storyboardEnding && villageArt != null ? previewSeconds + .4f : .4f))
         {
             if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame) KeMenuUtama();
@@ -63,9 +63,12 @@ public class UI_PenutupCerita : MonoBehaviour
 
     void KeMenuUtama()
     {
-        lagiBuka = false;
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("Assets/_Project/Scenes/MainMenu.unity");
+        UI_TransisiPerjalanan.PindahScene("Assets/_Project/Scenes/MainMenu.unity", () =>
+        {
+            lagiBuka = false;
+            Time.timeScale = 1f;
+            return true;
+        });
     }
 
     void Tutup()
@@ -76,9 +79,10 @@ public class UI_PenutupCerita : MonoBehaviour
 
     void OnGUI()
     {
-        if (!lagiBuka || UI_MenuSesi.InputBlocked) return;
+        if (!lagiBuka || UI_MenuSesi.PresentationBlocked) return;
 
         UI_TemaVisual.EnsureInitialized();
+        using var travelTint = UI_TemaVisual.FadeWithTravel();
         GUI.depth = -950;
         Matrix4x4 lamaMatrix = GUI.matrix;
         float skala = UI_TemaVisual.Scale;

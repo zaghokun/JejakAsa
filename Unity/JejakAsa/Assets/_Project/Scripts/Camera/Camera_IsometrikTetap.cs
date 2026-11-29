@@ -12,6 +12,10 @@ namespace JejakAsa
         private Transform dialogueFocus;
         private Camera view;
         private float normalSize;
+        private const float FocusSeconds = .42f;
+        private float focusElapsed = FocusSeconds;
+        private float fromSize;
+        private Vector3 fromPosition;
 
         private void Awake()
         {
@@ -31,15 +35,29 @@ namespace JejakAsa
 
         internal void FocusDialogueOn(Transform speaker)
         {
+            if (dialogueFocus == speaker) return;
             dialogueFocus = speaker;
-            if (view != null && view.orthographic)
-                view.orthographicSize = speaker != null ? Mathf.Min(normalSize, 4.5f) : normalSize;
+            fromPosition = transform.position;
+            fromSize = view != null ? view.orthographicSize : normalSize;
+            focusElapsed = 0f;
         }
 
         private void LateUpdate()
         {
             Transform focus = dialogueFocus != null ? dialogueFocus : target;
-            transform.SetPositionAndRotation(focus.position + offset, orientation);
+            Vector3 destination = focus.position + offset;
+            if (focusElapsed < FocusSeconds)
+            {
+                focusElapsed += Mathf.Min(Time.unscaledDeltaTime, .1f);
+                float t = Mathf.SmoothStep(0f, 1f, focusElapsed / FocusSeconds);
+                destination = Vector3.Lerp(fromPosition, destination, t);
+                if (view != null && view.orthographic)
+                {
+                    float targetSize = dialogueFocus != null ? Mathf.Min(normalSize, 4.5f) : normalSize;
+                    view.orthographicSize = Mathf.Lerp(fromSize, targetSize, t);
+                }
+            }
+            transform.SetPositionAndRotation(destination, orientation);
         }
     }
 }

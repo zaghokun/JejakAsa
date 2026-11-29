@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace JejakAsa
@@ -371,20 +370,20 @@ namespace JejakAsa
 
         private void AcknowledgeOutcome()
         {
-            if (returningToPosko)
+            if (returningToPosko || UI_TransisiPerjalanan.IsActive)
                 return;
 
             if (ReturnsToPosko)
             {
-                returningToPosko = true;
-                if (StoryFlow_PengaturAlur.Instance.OnLevelSuccess())
-                    SceneManager.LoadScene("Assets/_Project/Scenes/Posko.unity", LoadSceneMode.Single);
-                else
-                    returningToPosko = false;
+                UI_TransisiPerjalanan.PindahScene("Assets/_Project/Scenes/Posko.unity", () =>
+                {
+                    returningToPosko = StoryFlow_PengaturAlur.Instance.OnLevelSuccess();
+                    return returningToPosko;
+                });
                 return;
             }
 
-            ResetMissionSession();
+            UI_TransisiPerjalanan.TutupLalu(ResetMissionSession);
         }
 
         public void CloseOutcome()
@@ -611,7 +610,7 @@ namespace JejakAsa
 
         private void AdvanceDialogue()
         {
-            if (!IsDialogueOpen || dialogueAdvanceFrame == Time.frameCount)
+            if (!IsDialogueOpen || UI_TransisiPerjalanan.IsActive || dialogueAdvanceFrame == Time.frameCount)
                 return;
             dialogueAdvanceFrame = Time.frameCount;
             if (pendingDelivery != null && (dialogueLines[dialogueLineIndex].handover || dialogueLineIndex + 1 == dialogueLines.Length))
@@ -679,8 +678,9 @@ namespace JejakAsa
 
         private void OnGUI()
         {
-            if (UI_MenuSesi.InputBlocked || !isOutcomeOpen) return;
+            if (UI_MenuSesi.PresentationBlocked || !isOutcomeOpen) return;
             UI_TemaVisual.EnsureInitialized();
+            using var travelTint = UI_TemaVisual.FadeWithTravel();
             Matrix4x4 old = GUI.matrix; float scale = UI_TemaVisual.Scale;
             GUI.matrix = old * Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float sw = Screen.width / scale, sh = Screen.height / scale;

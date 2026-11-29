@@ -127,6 +127,7 @@ public sealed class U17RetryIntegrationTests : InputTestFixture
 
             yield return new WaitForSecondsRealtime(0.45f);
             yield return Press(Key.Enter);
+            yield return TransitionTest.Wait();
             Assert.That(player.Outcome, Is.EqualTo(MissionOutcome.InProgress));
             Assert.That(player.OutcomeReason, Is.Empty);
             Assert.That(Vector3.Distance(player.transform.position, spawn), Is.LessThan(0.15f));

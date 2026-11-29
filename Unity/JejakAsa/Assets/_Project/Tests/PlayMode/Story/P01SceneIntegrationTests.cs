@@ -147,7 +147,7 @@ public sealed class P01SceneIntegrationTests : InputTestFixture
             yield return WalkTo(player, new Vector2(2f, -3.65f));
             Assert.That(Vector3.Distance(player.position, home.doorTransform.position), Is.LessThan(home.interactionRadius));
             yield return Press(Key.E);
-            yield return null;
+            yield return TransitionTest.Wait("Posko");
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Posko"));
         }
         finally
@@ -197,7 +197,7 @@ public sealed class P01SceneIntegrationTests : InputTestFixture
         {
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/MainMenu.unity", LoadSceneMode.Single);
             Object.FindFirstObjectByType<UI_MenuSesi>().StartCampaignFromHome();
-            yield return null;
+            yield return TransitionTest.Wait("Rumah", waitForReveal: false);
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Rumah"));
             Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.Prolog));
             var fade = Object.FindFirstObjectByType<UI_TransisiMasukScene>();

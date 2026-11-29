@@ -18,15 +18,20 @@ public sealed class P01FadeTests
         try
         {
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/MainMenu.unity", LoadSceneMode.Single);
-            Object.FindFirstObjectByType<UI_MenuSesi>().StartCampaignFromHome();
-            yield return null;
+            var menu = Object.FindFirstObjectByType<UI_MenuSesi>();
+            Time.timeScale = 0f;
+            menu.StartCampaignFromHome();
+            menu.StartNewGame();
+            Assert.That(UI_TransisiPerjalanan.IsActive, Is.True);
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("MainMenu"));
+            yield return TransitionTest.Wait("Rumah", waitForReveal: false);
             Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo("Assets/_Project/Scenes/Rumah.unity"));
             Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.Prolog));
             UI_TransisiMasukScene fade = Object.FindFirstObjectByType<UI_TransisiMasukScene>();
             Assert.That(fade, Is.Not.Null);
             Assert.That(fade.IsFinished, Is.False);
             Time.timeScale = 0f;
-            yield return new WaitForSecondsRealtime(1.3f);
+            yield return TransitionTest.Wait("Rumah");
             yield return null;
             Assert.That(fade.IsFinished, Is.True);
             Assert.That(fade.enabled, Is.False);

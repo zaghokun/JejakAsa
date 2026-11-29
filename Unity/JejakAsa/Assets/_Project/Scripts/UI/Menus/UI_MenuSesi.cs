@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace JejakAsa
 {
@@ -14,7 +13,8 @@ namespace JejakAsa
 
         private static UI_MenuSesi active;
         private static int blockedFrame = -1;
-        internal static bool InputBlocked => (active != null && active.IsPaused) || blockedFrame == Time.frameCount || P03_SponsorDanPosko.PresentationActive;
+        internal static bool PresentationBlocked => (active != null && active.IsPaused) || blockedFrame == Time.frameCount || P03_SponsorDanPosko.PresentationActive;
+        internal static bool InputBlocked => PresentationBlocked || UI_TransisiPerjalanan.IsActive;
 
         private Mission_PengantaranBantuan interaction;
         private Player_Gerak movement;
@@ -48,8 +48,8 @@ namespace JejakAsa
         public int JumlahPilihan => OptionCount();
         public string KeteranganHalaman => PageDescription();
         public string LabelPilihan(int i) => RowLabel(i);
-        public void SorotPilihan(int i) { if (i >= 0 && i < OptionCount()) selected = i; }
-        public void PilihDariTombol(int i) { if (i < 0 || i >= OptionCount()) return; selected = i; Activate(i); }
+        public void SorotPilihan(int i) { if (!UI_TransisiPerjalanan.IsActive && i >= 0 && i < OptionCount()) selected = i; }
+        public void PilihDariTombol(int i) { if (UI_TransisiPerjalanan.IsActive || i < 0 || i >= OptionCount()) return; selected = i; Activate(i); }
 
 
         private void Awake()
@@ -75,7 +75,7 @@ namespace JejakAsa
 
         private void Update()
         {
-            if (P03_SponsorDanPosko.PresentationActive) return;
+            if (UI_TransisiPerjalanan.IsActive || P03_SponsorDanPosko.PresentationActive) return;
             if (!isMainMenu && StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.Tamat &&
                 StoryFlow_PengaturAlur.Instance.Progress.usesCampaignStoryboard) return;
             UpdatePointerSelection();
@@ -134,9 +134,8 @@ namespace JejakAsa
             float scale = UI_TemaVisual.Scale;
             Vector2 point = new Vector2(position.x, Screen.height - position.y) / scale;
             Rect area = RowsArea();
-            float height = page == MenuPage.Load ? 76 : 62;
             for (int i = 0; i < OptionCount(); i++)
-                if (new Rect(area.x, area.y + i * height, area.width, height - 8).Contains(point))
+                if (RowRect(area, i).Contains(point))
                 {
                     selected = i;
                     return;
@@ -152,8 +151,20 @@ namespace JejakAsa
                 float entry = 12 * (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((Time.unscaledTime - pageOpenedAt) / .2f)));
                 return new Rect(64, (sh - 656) / 2 + entry + 334, 366, 285);
             }
-            float cardHeight = Mathf.Min(656, 280 + OptionCount() * 64);
-            return new Rect((sw - 720) / 2 + 60, (sh - cardHeight) / 2 + 214, 600, 320);
+            Rect card = OptionsCard(sw, sh);
+            return new Rect(card.x + 56, card.y + 208, card.width - 112, RowsHeight);
+        }
+
+        private float RowStride => page == MenuPage.Load ? 72f : 62f;
+        private float RowsHeight => OptionCount() * RowStride - 10f;
+        private Rect RowRect(Rect area, int index) =>
+            new Rect(area.x, area.y + index * RowStride, area.width, RowStride - 10f);
+
+        private Rect OptionsCard(float width, float height)
+        {
+            const float cardWidth = 660f;
+            float cardHeight = 208f + RowsHeight + 92f;
+            return new Rect((width - cardWidth) / 2, (height - cardHeight) / 2, cardWidth, cardHeight);
         }
 
         public void Pause()
@@ -238,30 +249,36 @@ namespace JejakAsa
         {
             if (!IsPaused || !confirming)
                 return;
-            Resume();
-            Time.timeScale = 1f;
-            SceneManager.LoadScene("Assets/_Project/Scenes/MainMenu.unity", LoadSceneMode.Single);
+            UI_TransisiPerjalanan.PindahScene("Assets/_Project/Scenes/MainMenu.unity", () =>
+            {
+                Resume();
+                Time.timeScale = 1f;
+                return true;
+            });
         }
 
         public void StartNewGame()
         {
             if (!isMainMenu)
                 return;
-            Time.timeScale = 1f;
-            if (StoryFlow_PengaturAlur.Instance != null)
+            UI_TransisiPerjalanan.PindahScene("Assets/_Project/Scenes/Kampung.unity", () =>
+            {
+                Time.timeScale = 1f;
                 StoryFlow_PengaturAlur.Instance.StartNewCampaign();
-
-            SceneManager.LoadScene("Assets/_Project/Scenes/Kampung.unity", LoadSceneMode.Single);
+                return true;
+            });
         }
 
         public void StartCampaignFromHome()
         {
-            Time.timeScale = 1f;
-            if (StoryFlow_PengaturAlur.Instance != null)
-                StoryFlow_PengaturAlur.Instance.StartNewCampaign(true);
-            StoryFlow_PengaturAlur.Instance.LastSpawnPoint = null;
-
-            SceneManager.LoadScene("Assets/_Project/Scenes/Rumah.unity", LoadSceneMode.Single);
+            UI_TransisiPerjalanan.PindahScene("Assets/_Project/Scenes/Rumah.unity", () =>
+            {
+                Time.timeScale = 1f;
+                var flow = StoryFlow_PengaturAlur.Instance;
+                flow.StartNewCampaign(true);
+                flow.LastSpawnPoint = null;
+                return true;
+            });
         }
         private void ShowPage(MenuPage next)
         {
@@ -331,15 +348,19 @@ namespace JejakAsa
                 notice = "Scene rumah tidak tersedia; save tidak dimuat.";
                 return;
             }
-            if (!StoryFlow_PengaturAlur.Instance.LoadGame(slot))
+            UI_TransisiPerjalanan.PindahScene("Assets/_Project/Scenes/Rumah.unity", () =>
             {
-                notice = "Gagal memuat slot " + slot + ".";
-                return;
-            }
-            if (IsPaused) Resume();
-            StoryFlow_PengaturAlur.Instance.LastSpawnPoint = null;
-            Time.timeScale = 1f;
-            SceneManager.LoadScene("Assets/_Project/Scenes/Rumah.unity", LoadSceneMode.Single);
+                var flow = StoryFlow_PengaturAlur.Instance;
+                if (!flow.LoadGame(slot))
+                {
+                    notice = "Gagal memuat slot " + slot + ".";
+                    return false;
+                }
+                if (IsPaused) Resume();
+                flow.LastSpawnPoint = null;
+                Time.timeScale = 1f;
+                return true;
+            });
         }
 
 
@@ -435,7 +456,8 @@ namespace JejakAsa
             {
                 if (i == 3) return "Kembali";
                 var meta = StoryFlow_PengaturAlur.GetSlotMeta(i + 1);
-                return "Slot 0" + (i + 1) + (meta.exists ? "     Hari " + meta.day + " / 5" : "     Belum tersimpan");
+                string status = !meta.exists ? "Kosong" : meta.day == 0 ? "Tidak terbaca" : $"Hari {meta.day} / 5";
+                return $"Slot 0{i + 1}  ·  {status}";
             }
             if (page == MenuPage.Settings)
                 return i == 0 ? "Volume turun     " + Mathf.RoundToInt(AudioListener.volume * 100) + "%" :
@@ -448,23 +470,21 @@ namespace JejakAsa
         private void DrawRows(Rect area)
         {
             int count = OptionCount();
-            float rowHeight = page == MenuPage.Load ? 76 : 62;
-            // A fixed set of at most five choices fits at the shared 1280 x 720 reference size.
             for (int i = 0; i < count; i++)
             {
-                Rect row = new Rect(area.x, area.y + i * rowHeight, area.width, rowHeight - 8);
+                Rect row = RowRect(area, i);
                 bool chosen = i == selected;
+                if (page == MenuPage.Load && i < 3)
+                {
+                    if (UI_TemaVisual.SaveSlotButton(row, i + 1, i + 1, chosen, false)) { selected = i; Activate(i); break; }
+                    continue;
+                }
                 GUIStyle style = chosen ? UI_TemaVisual.TealBtnStyle : UI_TemaVisual.AmberBtnStyle;
                 if (UI_TemaVisual.Button(row, GUIContent.none, style, false)) { selected = i; Activate(i); break; }
                 GUIStyle label = chosen ? UI_TemaVisual.White : UI_TemaVisual.ButtonLabel;
-                GUI.Label(new Rect(row.x + 16, row.y, 28, row.height), (i + 1).ToString("00"), chosen ? UI_TemaVisual.White : UI_TemaVisual.Small);
+                GUI.Label(new Rect(row.x + 19, row.y, 28, row.height), (i + 1).ToString(), chosen ? UI_TemaVisual.White : UI_TemaVisual.Small);
                 GUI.Label(new Rect(row.x + 54, row.y, row.width - 80, row.height), RowLabel(i), label);
                 GUI.Label(new Rect(row.xMax - 28, row.y, 20, row.height), chosen ? ">" : "", label);
-                if (page == MenuPage.Load && i < 3)
-                {
-                    var meta = StoryFlow_PengaturAlur.GetSlotMeta(i + 1);
-                    GUI.Label(new Rect(row.x + 16, row.yMax + 1, row.width - 20, 18), meta.exists ? meta.timestamp : "Simpan progres melalui tempat tidur di rumah.", UI_TemaVisual.Small);
-                }
             }
         }
 
@@ -512,6 +532,7 @@ namespace JejakAsa
             if (!isMainMenu && !IsPaused) return;
             if (isMainMenu && pakaiMenuBaru) return;
             UI_TemaVisual.EnsureInitialized();
+            using var travelTint = UI_TemaVisual.FadeWithTravel();
             GUI.depth = -1000;
             Matrix4x4 old = GUI.matrix;
             float scale = UI_TemaVisual.Scale;
@@ -548,14 +569,15 @@ namespace JejakAsa
             else
             {
                 if (isMainMenu) GUI.DrawTexture(new Rect(0, 0, sw, sh), UI_TemaVisual.DimTex);
-                float cardHeight = Mathf.Min(656, 280 + OptionCount() * 64);
-                float x = (sw - 720) / 2;
-                float top = (sh - cardHeight) / 2;
-                Rect sheet = new Rect(x,top,720,cardHeight);
+                Rect sheet = OptionsCard(sw, sh);
                 UI_TemaVisual.Header(sheet,isMainMenu ? "JEJAK ASA" : "PERJALANAN DIJEDA",PageTitle(),PageDescription());
-                DrawRows(RowsArea());
-                if (!string.IsNullOrEmpty(notice)) GUI.Label(new Rect(x+60,top+cardHeight-100,600,44),notice,UI_TemaVisual.Body);
-                GUI.Label(new Rect(x+60,top+cardHeight-48,600,22),"Mouse / Atas-Bawah  Pilih     Klik / Enter  Lanjut     Esc  Kembali",UI_TemaVisual.HintStyle);
+                Rect rows = RowsArea();
+                DrawRows(rows);
+                if (!string.IsNullOrEmpty(notice))
+                    GUI.Label(new Rect(rows.x, rows.yMax + 10, rows.width, 36), notice, UI_TemaVisual.Small);
+                UI_TemaVisual.Rule(rows.x, sheet.yMax - 38, rows.width);
+                GUI.Label(new Rect(rows.x, sheet.yMax - 34, rows.width, 26),
+                    "↑ / ↓  Pilih     Enter  Lanjut     Esc  Kembali", UI_TemaVisual.HintStyle);
             }
             GUI.matrix = old;
         }
