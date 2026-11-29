@@ -16,6 +16,9 @@ namespace JejakAsa
         private float focusElapsed = FocusSeconds;
         private float fromSize;
         private Vector3 fromPosition;
+        private Quaternion fromRotation;
+        private float focusSize = 4.5f;
+        private float focusYaw;
 
         private void Awake()
         {
@@ -33,11 +36,14 @@ namespace JejakAsa
                 normalSize = view.orthographicSize;
         }
 
-        internal void FocusDialogueOn(Transform speaker)
+        internal void FocusDialogueOn(Transform speaker, float size = 4.5f, float yaw = 0f)
         {
-            if (dialogueFocus == speaker) return;
+            if (dialogueFocus == speaker && focusSize == size && focusYaw == yaw) return;
             dialogueFocus = speaker;
+            focusSize = size;
+            focusYaw = yaw;
             fromPosition = transform.position;
+            fromRotation = transform.rotation;
             fromSize = view != null ? view.orthographicSize : normalSize;
             focusElapsed = 0f;
         }
@@ -45,19 +51,22 @@ namespace JejakAsa
         private void LateUpdate()
         {
             Transform focus = dialogueFocus != null ? dialogueFocus : target;
-            Vector3 destination = focus.position + offset;
+            Quaternion orbit = Quaternion.AngleAxis(dialogueFocus != null ? focusYaw : 0f, Vector3.up);
+            Quaternion heading = orbit * orientation;
+            Vector3 destination = focus.position + orbit * offset;
             if (focusElapsed < FocusSeconds)
             {
                 focusElapsed += Mathf.Min(Time.unscaledDeltaTime, .1f);
                 float t = Mathf.SmoothStep(0f, 1f, focusElapsed / FocusSeconds);
                 destination = Vector3.Lerp(fromPosition, destination, t);
+                heading = Quaternion.Slerp(fromRotation, heading, t);
                 if (view != null && view.orthographic)
                 {
-                    float targetSize = dialogueFocus != null ? Mathf.Min(normalSize, 4.5f) : normalSize;
+                    float targetSize = dialogueFocus != null ? Mathf.Min(normalSize, focusSize) : normalSize;
                     view.orthographicSize = Mathf.Lerp(fromSize, targetSize, t);
                 }
             }
-            transform.SetPositionAndRotation(destination, orientation);
+            transform.SetPositionAndRotation(destination, heading);
         }
     }
 }

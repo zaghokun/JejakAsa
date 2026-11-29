@@ -13,7 +13,8 @@ namespace JejakAsa
 
         private static UI_MenuSesi active;
         private static int blockedFrame = -1;
-        internal static bool PresentationBlocked => (active != null && active.IsPaused) || blockedFrame == Time.frameCount || P03_SponsorDanPosko.PresentationActive;
+        internal static bool PresentationBlocked => (active != null && active.IsPaused) || blockedFrame == Time.frameCount ||
+            P03_SponsorDanPosko.PresentationActive || StoryKampanye_Pelukan.IsPlaying;
         internal static bool InputBlocked => PresentationBlocked || UI_TransisiPerjalanan.IsActive;
 
         private Mission_PengantaranBantuan interaction;
@@ -48,7 +49,12 @@ namespace JejakAsa
         public int JumlahPilihan => OptionCount();
         public string KeteranganHalaman => PageDescription();
         public string LabelPilihan(int i) => RowLabel(i);
-        public void SorotPilihan(int i) { if (!UI_TransisiPerjalanan.IsActive && i >= 0 && i < OptionCount()) selected = i; }
+        public void SorotPilihan(int i)
+        {
+            if (UI_TransisiPerjalanan.IsActive || i == selected || i < 0 || i >= OptionCount()) return;
+            selected = i;
+            Audio_JejakAsa.Play(Audio_JejakAsa.Efek.PilihMenu);
+        }
         public void PilihDariTombol(int i) { if (UI_TransisiPerjalanan.IsActive || i < 0 || i >= OptionCount()) return; selected = i; Activate(i); }
 
 
@@ -75,7 +81,7 @@ namespace JejakAsa
 
         private void Update()
         {
-            if (UI_TransisiPerjalanan.IsActive || P03_SponsorDanPosko.PresentationActive) return;
+            if (UI_TransisiPerjalanan.IsActive || P03_SponsorDanPosko.PresentationActive || StoryKampanye_Pelukan.IsPlaying) return;
             if (!isMainMenu && StoryFlow_PengaturAlur.Instance.CurrentPhase == DayPhase.Tamat &&
                 StoryFlow_PengaturAlur.Instance.Progress.usesCampaignStoryboard) return;
             UpdatePointerSelection();
@@ -108,9 +114,9 @@ namespace JejakAsa
 
             int count = OptionCount();
             if (keyboard.upArrowKey.wasPressedThisFrame)
-                selected = (selected + count - 1) % count;
+                SorotPilihan((selected + count - 1) % count);
             else if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.tabKey.wasPressedThisFrame)
-                selected = (selected + 1) % count;
+                SorotPilihan((selected + 1) % count);
 
             if (keyboard.digit1Key.wasPressedThisFrame) Activate(0);
             else if (keyboard.digit2Key.wasPressedThisFrame) Activate(1);
@@ -137,7 +143,7 @@ namespace JejakAsa
             for (int i = 0; i < OptionCount(); i++)
                 if (RowRect(area, i).Contains(point))
                 {
-                    selected = i;
+                    SorotPilihan(i);
                     return;
                 }
         }
@@ -366,6 +372,7 @@ namespace JejakAsa
 
         private void Activate(int choice)
         {
+            Audio_JejakAsa.Play(Audio_JejakAsa.Efek.Konfirmasi);
             if (isMainMenu)
             {
                 if (page == MenuPage.Main)

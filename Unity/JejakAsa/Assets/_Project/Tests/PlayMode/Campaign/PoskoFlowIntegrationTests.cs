@@ -185,7 +185,7 @@ public sealed class PoskoFlowIntegrationTests : InputTestFixture
             yield return null;
             yield return Press(Key.E);
             Assert.That(flow.Progress.isBriefingDone, Is.True);
-            yield return Press(Key.Enter);
+            yield return Press(Key.Escape);
             MoveNear(player, packages.transform.position);
             yield return null;
             yield return Press(Key.E);
@@ -210,7 +210,7 @@ public sealed class PoskoFlowIntegrationTests : InputTestFixture
                 yield return null;
                 yield return Press(Key.E);
                 Assert.That(recipient.IsDelivered, Is.True, recipient.name);
-                yield return Press(Key.Enter);
+                yield return Press(Key.Escape);
                 delivered++;
             }
             Assert.That(delivered, Is.EqualTo(3));
@@ -228,11 +228,11 @@ public sealed class PoskoFlowIntegrationTests : InputTestFixture
             MoveNear(player, jonathan.transform.position);
             yield return null;
             yield return Press(Key.E);
-            yield return Press(Key.Enter);
+            yield return Press(Key.Escape);
             MoveNear(player, ophelia.transform.position);
             yield return null;
             yield return Press(Key.E);
-            yield return Press(Key.Enter);
+            yield return Press(Key.Escape);
             Assert.That(flow.Progress.isReportDone, Is.True);
             Assert.That(flow.Progress.isOpheliaTalkDone, Is.True);
             gate = Object.FindFirstObjectByType<Interaction_GerbangPosko>();

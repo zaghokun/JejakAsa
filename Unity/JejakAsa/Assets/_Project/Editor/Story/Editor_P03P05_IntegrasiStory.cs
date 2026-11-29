@@ -84,11 +84,9 @@ internal static class Editor_P03P05_IntegrasiStory
             Transform dl=Anchor(sets.transform,"P05A_FokusDeddy",new Vector3(-90,1.25f,20));
             Transform gc=Anchor(sets.transform,"P05B_KameraGasOke",new Vector3(-87.6f,1.65f,46.6f));
             Transform gl=Anchor(sets.transform,"P05B_FokusGasOke",new Vector3(-90,1.32f,51));
-            var audio=root.AddComponent<AudioSource>();audio.playOnAwake=false;audio.loop=true;audio.spatialBlend=0;audio.volume=.42f;
-            audio.clip=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Prologue/UnderWatch.wav");
             var ts=new SerializedObject(threat);
             Set(ts,"narrator",narrator);Set(ts,"player",player.transform);Set(ts,"cinematicSets",sets);
-            Set(ts,"deddyCamera",dc);Set(ts,"deddyLookAt",dl);Set(ts,"gasCamera",gc);Set(ts,"gasLookAt",gl);Set(ts,"tensionAudio",audio);ts.ApplyModifiedPropertiesWithoutUndo();
+            Set(ts,"deddyCamera",dc);Set(ts,"deddyLookAt",dl);Set(ts,"gasCamera",gc);Set(ts,"gasLookAt",gl);ts.ApplyModifiedPropertiesWithoutUndo();
             var ps=new SerializedObject(prologue);
             Set(ps,"jonathan",find("Jonathan_NPC").GetComponent<StoryDialog_InteraksiNPC>());Set(ps,"ophelia",find("Ophelia_NPC").GetComponent<StoryDialog_InteraksiNPC>());Set(ps,"resident",rina);
             Set(ps,"logisticsVisuals",find("P02_Logistics_Visuals"));Set(ps,"registrationDetails",registration);Set(ps,"communityHelper",find("PakArif_Warga").transform);Set(ps,"threat",threat);ps.ApplyModifiedPropertiesWithoutUndo();

@@ -135,6 +135,7 @@ namespace JejakAsa
             if (player == null) return;
 
             player.SetTimeRemaining(player.TimeRemaining - timePenalty);
+            Audio_JejakAsa.Play(Audio_JejakAsa.Efek.Bahaya);
             if (movement != null)
             {
                 Vector3 pushDir = offsetFromCenter.sqrMagnitude > 0.001f ? offsetFromCenter.normalized : -player.transform.forward;

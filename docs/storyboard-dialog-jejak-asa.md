@@ -688,6 +688,8 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 **Ophelia:** Terima kasih juga sudah pulang, Vicky.
 
+[Vicky mendekat. Mereka berpelukan sejenak sebelum kembali berpamitan dengan warga di posko.]
+
 [Vicky pulang untuk penutup; tidak membuka level 6.]
 
 ### L5-12 — Perpisahan di posko

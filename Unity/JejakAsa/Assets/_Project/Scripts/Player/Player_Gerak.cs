@@ -20,6 +20,7 @@ namespace JejakAsa
         private Mission_PengantaranBantuan mission;
         private float shockSlowMultiplier = 1f;
         private float shockSlowRemaining;
+        private float stepDistance;
 
         internal void EnterPuddle(Obstacle_Genangan puddle) => puddles.Add(puddle);
         internal void ExitPuddle(Obstacle_Genangan puddle) => puddles.Remove(puddle);
@@ -94,12 +95,16 @@ namespace JejakAsa
             }
 
             input = Vector2.ClampMagnitude(input, 1f);
-            float speed = keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed)
-                ? moveSpeed * 2f : moveSpeed;
+            bool running = keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
+            float speed = running ? moveSpeed * 2f : moveSpeed;
             float multiplier = shockSlowRemaining > 0f ? shockSlowMultiplier : 1f;
+            bool wet = false;
             foreach (Obstacle_Genangan puddle in puddles)
                 if (puddle.isActiveAndEnabled && puddle.Overlaps(controller))
+                {
+                    wet = true;
                     multiplier = Mathf.Min(multiplier, puddle.SpeedMultiplier);
+                }
             speed *= multiplier;
             Vector3 velocity = (cameraForward * input.y + cameraRight * input.x) * speed;
             if (velocity.sqrMagnitude > 0f)
@@ -109,7 +114,20 @@ namespace JejakAsa
                 verticalSpeed = -2f;
             verticalSpeed += Physics.gravity.y * Time.deltaTime;
             velocity.y = verticalSpeed;
+            Vector3 beforeMove = transform.position;
             controller.Move(velocity * Time.deltaTime);
+            Vector3 stepping = Vector3.ProjectOnPlane(transform.position - beforeMove, Vector3.up);
+            if (controller.isGrounded && input.sqrMagnitude > .01f && stepping.sqrMagnitude > .000001f)
+            {
+                stepDistance += stepping.magnitude;
+                float stride = running ? .94f : .66f;
+                if (stepDistance >= stride)
+                {
+                    stepDistance %= stride;
+                    Audio_JejakAsa.Footstep(wet, running);
+                }
+            }
+            else stepDistance = Mathf.Min(stepDistance, .3f);
             lastPosition = transform.position;
         }
 

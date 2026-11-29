@@ -154,6 +154,7 @@ namespace JejakAsa
 
                 int packageCount = playerInteraction != null ? playerInteraction.PackageGoal :
                     Mission_RencanaWilayah.PackageCount(flow.CurrentLevel);
+                Audio_JejakAsa.Play(Audio_JejakAsa.Efek.AmbilPaket);
                 feedbackText = $"{packageCount} paket bansos diambil. Gunakan gerbang untuk berangkat.";
                 feedbackTimer = 3.5f;
             }

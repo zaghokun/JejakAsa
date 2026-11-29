@@ -228,6 +228,8 @@ public sealed class P01SceneIntegrationTests : InputTestFixture
             Assert.That(vicky.GetCurrentAnimatorStateInfo(0).IsName("TalkStart") ||
                 vicky.GetNextAnimatorStateInfo(0).IsName("TalkStart"), Is.True);
             yield return Press(Key.Enter);
+            Assert.That(speakers, Is.EqualTo(new[] { "Vicky" }), "Enter first reveals the rest of Vicky's line.");
+            yield return Press(Key.Enter);
             yield return new WaitForSecondsRealtime(0.25f);
             var ibu = GameObject.Find("Ibu_Visual").GetComponent<Animator>();
             Assert.That(ibu.GetCurrentAnimatorStateInfo(0).IsName("TalkStart") ||
@@ -235,7 +237,7 @@ public sealed class P01SceneIntegrationTests : InputTestFixture
             for (int i = 1; i < 6; i++)
             {
                 Assert.That(flow.CurrentPhase, Is.EqualTo(DayPhase.Prolog));
-                yield return Press(Key.Enter);
+                yield return Press(Key.Escape);
             }
             yield return new WaitForSecondsRealtime(0.5f);
             Assert.That(speakers, Is.EqualTo(new[] { "Vicky", "Ibu", "Vicky", "Ibu", "Vicky", "Ibu", null }));

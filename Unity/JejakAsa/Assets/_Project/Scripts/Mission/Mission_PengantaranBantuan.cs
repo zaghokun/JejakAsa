@@ -77,6 +77,7 @@ namespace JejakAsa
             if (Time.time - lastPremanContactTime < sharedGrace) return false;
             lastPremanContactTime = Time.time;
             SetTimeRemaining(TimeRemaining - seconds);
+            Audio_JejakAsa.Play(Audio_JejakAsa.Efek.Bahaya);
             return true;
         }
         private bool returningToPosko;
@@ -157,7 +158,7 @@ namespace JejakAsa
             UI_DialogDanPotret.StylePrompt(promptPanel, promptText);
             promptPanel.SetActive(false);
             dialoguePanel.SetActive(false);
-            closeButton.onClick.AddListener(AdvanceDialogue);
+            closeButton.onClick.AddListener(RequestDialogueAdvance);
         }
 
         private void Update()
@@ -207,8 +208,11 @@ namespace JejakAsa
                 bool invalidTarget = !isSystemDialogue && (DialogueTarget == null || !DialogueTarget.isActiveAndEnabled);
                 if (invalidTarget)
                     CloseDialogue();
-                else if (keyboard != null && (keyboard.escapeKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))
-                    AdvanceDialogue();
+                else if (keyboard != null)
+                {
+                    if (keyboard.escapeKey.wasPressedThisFrame) AdvanceDialogue();
+                    else if (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame) RequestDialogueAdvance();
+                }
                 return;
             }
 
@@ -350,6 +354,9 @@ namespace JejakAsa
                     return;
             }
 
+            if (!isOutcomeOpen && outcome != MissionOutcome.InProgress)
+                Audio_JejakAsa.Play(outcome == MissionOutcome.Success
+                    ? Audio_JejakAsa.Efek.MisiBerhasil : Audio_JejakAsa.Efek.MisiBerakhir);
             isOutcomeOpen = true;
             outcomeOpenedFrame = Time.frameCount;
             outcomeOpenedTime = Time.unscaledTime;
@@ -495,7 +502,10 @@ namespace JejakAsa
 
             RecordDelivery(DialogueTarget);
             if (dialogueBody != null)
+            {
                 dialogueBody.text = DialogueTarget.Dialogue;
+                dialoguePresentation?.BeginText();
+            }
             return true;
         }
 
@@ -509,6 +519,7 @@ namespace JejakAsa
             packagesRemaining--;
             deliveredCount++;
             trust++;
+            Audio_JejakAsa.Play(Audio_JejakAsa.Efek.PaketDiserahkan);
             Debug.Log($"Bansos diserahkan ke {target.DisplayName}. Paket tersisa: {packagesRemaining}/{PackageGoal}. Sisa waktu: {FormattedTimeRemaining}");
             if (IsMissionCompleted)
                 SetOutcome(MissionOutcome.Success, SuccessMessage);
@@ -589,12 +600,11 @@ namespace JejakAsa
             dialogueTitle.text = string.IsNullOrEmpty(line.speaker) ? DialogueTarget?.DisplayName : line.speaker;
             dialogueBody.text = line.text;
             if (storyboardDay > 0) StoryDialog_InteraksiNPC.NotifySpeaker(dialogueTitle.text);
-            TMP_Text label = closeButton.GetComponentInChildren<TMP_Text>(true);
-            if (label != null && dialogueLines.Length > 1)
-                label.text = dialogueLineIndex + 1 < dialogueLines.Length ? "Lanjut" : "Tutup";
-            if (dialoguePresentation != null)
-                dialoguePresentation.Line(dialogueTitle.text);
+            if (dialoguePanel.activeSelf)
+                dialoguePresentation?.Line(dialogueTitle.text, HasNextDialogueLine);
         }
+
+        private bool HasNextDialogueLine => dialogueLines != null && dialogueLineIndex + 1 < dialogueLines.Length;
 
         private void PresentDialogue()
         {
@@ -605,7 +615,18 @@ namespace JejakAsa
                     dialoguePresentation = dialoguePanel.AddComponent<UI_DialogDanPotret>();
                 dialoguePresentation.Setup(dialogueTitle, dialogueBody, closeButton);
             }
-            dialoguePresentation.Open(dialogueTitle.text);
+            dialoguePresentation.Open(dialogueTitle.text, HasNextDialogueLine);
+        }
+
+        private void RequestDialogueAdvance()
+        {
+            if (!IsDialogueOpen || UI_TransisiPerjalanan.IsActive || dialogueAdvanceFrame == Time.frameCount) return;
+            if (dialoguePresentation != null && dialoguePresentation.RevealText())
+            {
+                dialogueAdvanceFrame = Time.frameCount;
+                return;
+            }
+            AdvanceDialogue();
         }
 
         private void AdvanceDialogue()
@@ -619,7 +640,7 @@ namespace JejakAsa
                     RecordDelivery(pendingDelivery);
                 pendingDelivery = null;
             }
-            if (dialogueLines != null && dialogueLineIndex + 1 < dialogueLines.Length)
+            if (HasNextDialogueLine)
             {
                 dialogueLineIndex++;
                 ShowDialogueLine();
@@ -673,7 +694,7 @@ namespace JejakAsa
         private void OnDestroy()
         {
             if (closeButton != null)
-                closeButton.onClick.RemoveListener(AdvanceDialogue);
+                closeButton.onClick.RemoveListener(RequestDialogueAdvance);
         }
 
         private void OnGUI()

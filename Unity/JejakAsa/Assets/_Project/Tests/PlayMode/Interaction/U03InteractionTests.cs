@@ -214,6 +214,10 @@ public sealed class U03InteractionTests : InputTestFixture
             Assert.That(movement.enabled, Is.False);
             Keys();
             yield return null;
+            Keys(Key.Enter);
+            yield return null;
+            Keys();
+            yield return null;
             Keys(Key.Escape);
             yield return null;
             Assert.That(flow.Progress.isBriefingDone, Is.True);

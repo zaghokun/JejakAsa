@@ -69,6 +69,12 @@ public sealed class U03KampungInteractionTests : InputTestFixture
         InputSystem.QueueStateEvent(mouse, new MouseState { position = position, buttons = 0 });
         yield return null;
         yield return null;
+        Assert.That(interaction.IsDialogueOpen, Is.True, "The first click reveals the full text.");
+        InputSystem.QueueStateEvent(mouse, new MouseState { position = position, buttons = 1 });
+        yield return null;
+        InputSystem.QueueStateEvent(mouse, new MouseState { position = position, buttons = 0 });
+        yield return null;
+        yield return null;
         Assert.That(interaction.IsDialogueOpen, Is.False, "Clicking Tutup must close the actual game UI.");
         Assert.That(player.GetComponent<Player_Gerak>().enabled, Is.True);
     }
@@ -99,7 +105,7 @@ public sealed class U03KampungInteractionTests : InputTestFixture
         {
             var line = lines.GetArrayElementAtIndex(i);
             line.FindPropertyRelative("speaker").stringValue = i == 0 ? "Vicky" : "Speaker " + i;
-            line.FindPropertyRelative("text").stringValue = "Line " + i;
+            line.FindPropertyRelative("text").stringValue = "Line " + i + ". This sentence stays hidden until it is revealed.";
         }
         fields.ApplyModifiedPropertiesWithoutUndo();
         var controller = player.GetComponent<CharacterController>();
@@ -111,14 +117,22 @@ public sealed class U03KampungInteractionTests : InputTestFixture
         yield return null;
         Assert.That(player.IsDialogueOpen, Is.True);
         TMP_Text[] labels = button.transform.parent.GetComponentsInChildren<TMP_Text>(true);
-        Assert.That(System.Array.Exists(labels, x => x.text == "Line 0"), Is.True);
+        var body = System.Array.Find(labels, x => x.text != null && x.text.StartsWith("Line 0."));
+        Assert.That(body, Is.Not.Null);
+        Assert.That(body.maxVisibleCharacters, Is.LessThan(body.text.Length));
         RawImage portrait = button.transform.parent.Find("SpeakerPortrait").GetComponent<RawImage>();
         Assert.That(portrait.enabled, Is.True);
         Assert.That(portrait.texture, Is.SameAs(Resources.Load<Texture2D>("JejakAsaUI/Generated/Portraits/Vicky")));
         float time = player.TimeRemaining;
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
         yield return null;
-        Assert.That(System.Array.Exists(labels, x => x.text == "Line 1"), Is.True);
+        Assert.That(body.text, Does.StartWith("Line 0."));
+        Assert.That(body.maxVisibleCharacters, Is.EqualTo(body.text.Length));
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+        yield return null;
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+        yield return null;
+        Assert.That(body.text, Does.StartWith("Line 1."));
         Assert.That(portrait.enabled, Is.False, "Unknown speakers must not get an invented portrait.");
         Assert.That(player.IsDialogueOpen, Is.True);
         Assert.That(player.GetComponent<Player_Gerak>().enabled, Is.False);
@@ -131,7 +145,13 @@ public sealed class U03KampungInteractionTests : InputTestFixture
         yield return null;
         InputSystem.QueueStateEvent(mouse, new MouseState { position = position });
         yield return null;
-        Assert.That(System.Array.Exists(labels, x => x.text == "Line 2"), Is.True);
+        Assert.That(body.text, Does.StartWith("Line 1."));
+        Assert.That(body.maxVisibleCharacters, Is.EqualTo(body.text.Length));
+        InputSystem.QueueStateEvent(mouse, new MouseState { position = position, buttons = 1 });
+        yield return null;
+        InputSystem.QueueStateEvent(mouse, new MouseState { position = position });
+        yield return null;
+        Assert.That(body.text, Does.StartWith("Line 2."));
         Assert.That(player.IsDialogueOpen, Is.True);
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
         yield return null;

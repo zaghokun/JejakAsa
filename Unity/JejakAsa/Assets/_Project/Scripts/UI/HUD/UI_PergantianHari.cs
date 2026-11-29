@@ -34,6 +34,7 @@ public class UI_PergantianHari : MonoBehaviour
 
     void TampilkanHari(int hari)
     {
+        Audio_JejakAsa.Play(Audio_JejakAsa.Efek.HariBaru);
         hariMuncul = hari;
         waktuMuncul = Time.unscaledTime;
     }

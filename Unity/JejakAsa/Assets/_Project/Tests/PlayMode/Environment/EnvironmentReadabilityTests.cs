@@ -43,6 +43,8 @@ public sealed class EnvironmentReadabilityTests
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Kampung.unity");
             var player = GameObject.FindGameObjectWithTag("Player").transform;
             var wall = GameObject.Find("Rumah02_Visual").transform.Find("Main_Walls").GetComponent<MeshRenderer>();
+            var original = wall.sharedMaterial;
+            var originalShadowMode = wall.shadowCastingMode;
             var bounds = wall.bounds;
             var direction = Vector3.ProjectOnPlane(Camera.main.transform.forward, Vector3.up).normalized;
             float edge = Mathf.Min(bounds.extents.x / Mathf.Abs(direction.x), bounds.extents.z / Mathf.Abs(direction.z));
@@ -50,14 +52,15 @@ public sealed class EnvironmentReadabilityTests
             player.GetComponent<CharacterController>().enabled = false;
 
             player.position = center + direction * (edge + .65f);
-            yield return null;
-            yield return null;
-            Assert.That(wall.shadowCastingMode, Is.EqualTo(ShadowCastingMode.ShadowsOnly));
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.That(wall.enabled, Is.True);
+            Assert.That(wall.shadowCastingMode, Is.EqualTo(originalShadowMode));
+            Assert.That(wall.sharedMaterial.renderQueue, Is.EqualTo((int)RenderQueue.Transparent));
+            Assert.That(wall.sharedMaterial.GetColor("_BaseColor").a, Is.EqualTo(.26f).Within(.04f));
 
             player.position = center - direction * (edge + .65f);
-            yield return null;
-            yield return null;
-            Assert.That(wall.shadowCastingMode, Is.EqualTo(ShadowCastingMode.On));
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(wall.sharedMaterial, Is.SameAs(original));
         }
         finally { flow.SetStateForTesting(before); flow.LastSpawnPoint = spawn; }
     }

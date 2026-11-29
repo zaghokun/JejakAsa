@@ -24,14 +24,14 @@ Progres baru ditandai sesudah tahap terkait selesai. Keluar dari scene di tengah
 
 `P03_SponsorDanPosko` mengatur urutan interaksi dan tujuan. Pertemuan Ophelia ini terpisah dari percakapan laporan sore yang sudah tersedia. Briefing, pengambilan paket dan keberangkatan ditahan sampai pengenalan posko selesai.
 
-`P05_BayanganAncaman` memakai dua set 3D terpisah di luar area permainan dalam `Posko.unity`. Kamera perspektif bergerak pelan mendekat, dengan sisi wajah diterangi lampu hangat, cahaya tepi dingin, kabut, bar hitam dan caption. Suara rendah asli sepanjang 24 detik mendampingi adegan; audio lingkungan dikecilkan sementara. Pemain tetap di posko. Penyelesaian maupun pembatalan memulihkan kamera, follow, gerak, pencahayaan, kabut dan volume sumber audio.
+`P05_BayanganAncaman` memakai dua set 3D terpisah di luar area permainan dalam `Posko.unity`. Kamera perspektif bergerak pelan mendekat, dengan sisi wajah diterangi lampu hangat, cahaya tepi dingin, kabut, bar hitam dan caption. Musik **Di Balik Gang** masuk bertahap saat adegan dimulai. Pemain tetap di posko. Penyelesaian maupun pembatalan memulihkan kamera, follow, gerak, pencahayaan dan kabut. Musik Posko dan ambience kembali setelah adegan selesai. [Daftar audio permainan](../README.md#audio).
 
 Set dan pengikatan referensi dapat dibangun ulang melalui `Jejak Asa > Story > Apply P03-P05` saat tidak bermain dan scene Posko sudah disimpan. Utility hanya mengganti root `P03-P05_PrologPosko`, bukan lingkungan P02. Label atap “RUANG WARGA” dibetulkan arahnya dan mengikuti hilangnya atap saat menghalangi karakter; perbaikan gerbang yang sudah ada dipertahankan.
 
 ## Sumber aset
 
 - Deddy, Gas Oke dan anak buah memakai model Meshy lokal milik proyek dan rig Mixamo yang sudah ada di `Blender/Animation_References/Mixamo_Rerig_2026/Rigged/`. Tekstur diambil dari GLB sumber, bukan dibuat ulang.
-- Penyiapan model dan audio: `ArtSource/P03P05/prepare_assets.py`. Audio `UnderWatch.wav` dibuat dengan sintesis nada rendah dan noise deterministik; tidak memakai rekaman pihak ketiga.
+- Penyiapan model dan audio versi lama menggunakan `ArtSource/P03P05/prepare_assets.py`. Musik P05 saat ini berasal dari [generator audio Jejak Asa](../ArtSource/Audio/compose_jejak_asa.py).
 - Set gang, ruangan dan meja peta dibentuk dari geometri Unity oleh `Editor_P03P05_IntegrasiStory.cs`. Material URP dan model diimpor di bawah `Assets/_Project/Art/`.
 - Registri lokal: `Blender/AssetLibrary_Staging/P03P05/ASSETS.md`. Folder Blender diabaikan Git; model Unity, source dan catatan ini tetap ikut repository. Tidak ada unduhan baru.
 

@@ -86,11 +86,11 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             flow.SetStateForTesting(new GameProgressData{currentPhase=DayPhase.DiLevel,isBriefingDone=true,hasPickedUpBansos=true});flow.LastSpawnPoint=null;
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Kampung.unity");
             var delivery=Object.FindFirstObjectByType<Mission_PengantaranBantuan>();float budget=delivery.TimeRemaining;
-            yield return WalkTo(delivery.transform,new Vector2(-12,-2.4f));yield return Press(Key.E);yield return Press(Key.Enter);
+            yield return WalkTo(delivery.transform,new Vector2(-12,-2.4f));yield return Press(Key.E);yield return Press(Key.Escape);
             foreach(var point in new[]{new Vector2(-16.8f,-2.4f),new Vector2(-16.8f,7.5f),new Vector2(-9.4f,7.5f),new Vector2(-9.4f,16.6f),new Vector2(-5.6f,16.6f),new Vector2(-5.6f,4.8f),new Vector2(-.5f,4.8f)})yield return WalkTo(delivery.transform,point);
-            yield return Press(Key.E);yield return Press(Key.Enter);
+            yield return Press(Key.E);yield return Press(Key.Escape);
             foreach(var point in new[]{new Vector2(-3.7f,4.7f),new Vector2(-3.7f,12),new Vector2(5.5f,12),new Vector2(5.5f,16.6f),new Vector2(17.3f,16.6f),new Vector2(17.3f,4.3f),new Vector2(13,4.3f)})yield return WalkTo(delivery.transform,point);
-            yield return Press(Key.E);yield return Press(Key.Enter);
+            yield return Press(Key.E);yield return Press(Key.Escape);
             Assert.That(delivery.DeliveredCount,Is.EqualTo(3));Assert.That(delivery.Outcome,Is.EqualTo(MissionOutcome.Success));Assert.That(delivery.TimeRemaining,Is.GreaterThan(0));
             string result="Level1 dry-route keyboard test: spent "+(budget-delivery.TimeRemaining).ToString("F2")+" / "+budget.ToString("F0")+" seconds; remaining "+delivery.TimeRemaining.ToString("F2");
             Debug.Log(result);System.IO.Directory.CreateDirectory("Library/Level1Review");System.IO.File.WriteAllText("Library/Level1Review/dry-route-baseline.txt",result);
@@ -111,15 +111,15 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             yield return WalkTo(delivery.transform, new Vector2(-12f, -3.5f));
             yield return WalkTo(delivery.transform, new Vector2(-14f, -3.5f));
             yield return WalkTo(delivery.transform, new Vector2(-14f, 0.3f));
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             foreach (var point in new[] { new Vector2(-14f, -3.5f), new Vector2(-10f, -3.5f), new Vector2(-10f, 5.2f), new Vector2(-6f, 5.2f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter); // Bu Yuni
+            yield return Press(Key.E); yield return Press(Key.Escape); // Bu Yuni
             yield return WalkTo(delivery.transform, new Vector2(2f, 5.2f));
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             foreach (var point in new[] { new Vector2(8.2f, 5.2f), new Vector2(8.2f, 2.5f), new Vector2(13f, 2.5f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             Assert.That(delivery.DeliveredCount, Is.EqualTo(4));
             Assert.That(delivery.Outcome, Is.EqualTo(MissionOutcome.Success));
             Assert.That(delivery.TimeRemaining, Is.GreaterThan(0f));
@@ -139,18 +139,18 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Kampung_L3.unity");
             var delivery = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
             yield return WalkTo(delivery.transform, new Vector2(-13.2f, -3.8f));
-            yield return Press(Key.E); yield return Press(Key.Enter); // Pak Idris
+            yield return Press(Key.E); yield return Press(Key.Escape); // Pak Idris
             foreach (var point in new[] { new Vector2(-13.2f, 1.7f), new Vector2(-9.5f, 1.7f), new Vector2(-9.5f, 4.8f), new Vector2(-10.8f, 4.8f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             foreach (var point in new[] { new Vector2(-8.5f, 5.8f), new Vector2(-5.5f, 6.2f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter); // Bu Mira
+            yield return Press(Key.E); yield return Press(Key.Escape); // Bu Mira
             yield return WalkTo(delivery.transform, new Vector2(3f, 6.2f));
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             foreach (var point in new[] { new Vector2(10.4f, 6.2f), new Vector2(10.4f, 2.8f), new Vector2(13.2f, 2.8f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             Assert.That(delivery.DeliveredCount, Is.EqualTo(5));
             Assert.That(delivery.Outcome, Is.EqualTo(MissionOutcome.Success));
             Assert.That(delivery.TimeRemaining, Is.GreaterThan(0f));
@@ -170,27 +170,27 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Kampung_L4.unity");
             var delivery = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
             yield return WalkTo(delivery.transform, new Vector2(-12.2f, -4.6f));
-            yield return Press(Key.E); yield return Press(Key.Enter); // Pak Hasan
+            yield return Press(Key.E); yield return Press(Key.Escape); // Pak Hasan
             foreach (var point in new[] { new Vector2(-12.2f, -3.5f), new Vector2(-15.0f, -3.5f), new Vector2(-15.0f, -0.6f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             foreach (var point in new[] { new Vector2(-15.0f, -3.5f), new Vector2(-7.4f, -3.5f), new Vector2(-7.4f, -0.2f) })
                 yield return WalkTo(delivery.transform, point);
             yield return WaitForSafeTimedHazard("Korslet_Utara_Barat");
             foreach (var point in new[] { new Vector2(-7.4f, 1.6f), new Vector2(-7.6f, 4.5f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter); // Bu Rini
+            yield return Press(Key.E); yield return Press(Key.Escape); // Bu Rini
             foreach (var point in new[] { new Vector2(-7.6f, 6.7f), new Vector2(-4.8f, 6.7f), new Vector2(-2.0f, 6.4f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             yield return WalkTo(delivery.transform, new Vector2(2.4f, 6.4f));
             yield return WaitForSafeTimedHazard("Korslet_Utara_Timur");
             foreach (var point in new[] { new Vector2(4.8f, 6.4f), new Vector2(7.2f, 6.4f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter); // Mas Aldi
+            yield return Press(Key.E); yield return Press(Key.Escape); // Mas Aldi
             foreach (var point in new[] { new Vector2(8.4f, 6.4f), new Vector2(8.4f, 3.5f), new Vector2(14.2f, 3.5f), new Vector2(14.2f, 5.3f), new Vector2(12f, 5.3f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             Assert.That(delivery.DeliveredCount, Is.EqualTo(6));
             Assert.That(delivery.Outcome, Is.EqualTo(MissionOutcome.Success));
             Assert.That(delivery.TimeRemaining, Is.GreaterThan(0f));
@@ -210,29 +210,29 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             yield return SceneManager.LoadSceneAsync("Assets/_Project/Scenes/Kampung_L5.unity");
             var delivery = Object.FindFirstObjectByType<Mission_PengantaranBantuan>();
             yield return WalkTo(delivery.transform, new Vector2(-12.0f, -4.2f));
-            yield return Press(Key.E); yield return Press(Key.Enter); // Bu Aminah
+            yield return Press(Key.E); yield return Press(Key.Escape); // Bu Aminah
             yield return WaitForSafeTimedHazard("KebocoranGas_Barat");
             foreach (var point in new[] { new Vector2(-12.0f, -2.0f), new Vector2(-12.0f, 1.5f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter); // Pak Yusuf
+            yield return Press(Key.E); yield return Press(Key.Escape); // Pak Yusuf
             yield return WalkTo(delivery.transform, new Vector2(-12f, 4.5f));
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             foreach (var point in new[] { new Vector2(-8.6f, 4.5f), new Vector2(-8.6f, -2.4f), new Vector2(0.0f, -2.4f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter); // Bu Sinta
+            yield return Press(Key.E); yield return Press(Key.Escape); // Bu Sinta
             yield return WaitForSafeTimedHazard("Korslet_Tengah");
             foreach (var point in new[] { new Vector2(0f, 1.35f), new Vector2(2f, 1.35f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             foreach (var point in new[] { new Vector2(7.6f, 1.35f), new Vector2(7.6f, -2.4f) })
                 yield return WalkTo(delivery.transform, point);
             yield return WaitForSafeTimedHazard("KebocoranGas_Timur");
             foreach (var point in new[] { new Vector2(9.8f, -2.4f), new Vector2(10.05f, -2.4f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter); // Pak Fajar
+            yield return Press(Key.E); yield return Press(Key.Escape); // Pak Fajar
             foreach (var point in new[] { new Vector2(10.05f, -3.7f), new Vector2(12.6f, -3.7f), new Vector2(12.6f, 4.0f), new Vector2(14.2f, 4.0f), new Vector2(14.2f, 6.4f), new Vector2(14.0f, 6.4f) })
                 yield return WalkTo(delivery.transform, point);
-            yield return Press(Key.E); yield return Press(Key.Enter);
+            yield return Press(Key.E); yield return Press(Key.Escape);
             Assert.That(delivery.DeliveredCount, Is.EqualTo(7));
             Assert.That(delivery.Outcome, Is.EqualTo(MissionOutcome.Success));
             Assert.That(delivery.TimeRemaining, Is.GreaterThan(0f));
@@ -395,6 +395,14 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
                 yield return null;
                 yield return Press(Key.E);
                 yield return FinishNpcDialogue(ophelia);
+                if (day == 5)
+                {
+                    Assert.That(GameObject.Find("Fokus Pelukan"), Is.Not.Null);
+                    Assert.That(player.GetComponent<Player_Gerak>().enabled, Is.False);
+                    Assert.That(flow.Progress.isOpheliaTalkDone, Is.False);
+                    yield return Until(() => flow.Progress.isOpheliaTalkDone, 6f);
+                    Assert.That(player.GetComponent<Player_Gerak>().enabled, Is.True);
+                }
                 Assert.That(flow.Progress.isOpheliaTalkDone, Is.True);
                 if (day == 5)
                 {

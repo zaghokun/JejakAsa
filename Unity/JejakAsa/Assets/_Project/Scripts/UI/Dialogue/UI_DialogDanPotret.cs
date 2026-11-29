@@ -11,8 +11,13 @@ namespace JejakAsa
         private RawImage portrait;
         private CanvasGroup group;
         private TMP_Text body;
+        private TMP_Text hint;
+        private TMP_Text buttonLabel;
+        private readonly UI_TeksDialogBertahap lineReveal = new();
         private float openedAt;
-        private float lineAt;
+        private bool hasNextLine;
+        private bool updateTextMesh;
+        private string currentSpeaker;
 
         internal static Texture2D Portrait(string speaker)
         {
@@ -108,17 +113,20 @@ namespace JejakAsa
             Place(title.rectTransform,206,36,850,32); title.fontSize = 24; title.enableAutoSizing = true; title.fontSizeMin=22; title.fontSizeMax=24; title.fontStyle=FontStyles.Bold; title.color=UI_TemaVisual.Green; title.alignment=TextAlignmentOptions.Left;
             Place(body.rectTransform,206,80,850,86); body.fontSize=23; body.enableAutoSizing=true; body.fontSizeMin=21; body.fontSizeMax=23; body.color=UI_TemaVisual.Ink; body.alignment=TextAlignmentOptions.TopLeft;
             Panel("Divider",UI_TemaVisual.Line,206,174,850,1);
-            TMP_Text hint = transform.Find("DialogueHint")?.GetComponent<TMP_Text>();
+            hint = transform.Find("DialogueHint")?.GetComponent<TMP_Text>();
             if(hint != null) { if (UI_TemaVisual.DialogueFont != null) hint.font = UI_TemaVisual.DialogueFont; Place(hint.rectTransform,206,190,670,24); hint.color=UI_TemaVisual.Muted; hint.fontSize=14; hint.text="Enter / Spasi / Esc  Lanjut"; hint.alignment=TextAlignmentOptions.Left; }
-            Place(button.GetComponent<RectTransform>(),946,183,146,40); var tombolImg = button.GetComponent<Image>() ?? button.gameObject.AddComponent<Image>(); tombolImg.sprite = UI_TemaVisual.HybridSprite("tombol_teal", new Vector4(8,12,8,6)); tombolImg.type = Image.Type.Sliced; tombolImg.color = Color.white;
+            Place(button.GetComponent<RectTransform>(),914,183,178,40); var tombolImg = button.GetComponent<Image>() ?? button.gameObject.AddComponent<Image>(); tombolImg.sprite = UI_TemaVisual.HybridSprite("tombol_teal", new Vector4(8,12,8,6)); tombolImg.type = Image.Type.Sliced; tombolImg.color = Color.white;
             var colors=button.colors; colors.normalColor=Color.white; colors.highlightedColor=new Color(.85f,.95f,.87f); colors.pressedColor=new Color(.7f,.8f,.72f); button.colors=colors;
-            TMP_Text buttonLabel=button.GetComponentInChildren<TMP_Text>(true); if(buttonLabel!=null) { if (UI_TemaVisual.DialogueFont != null) buttonLabel.font = UI_TemaVisual.DialogueFont; buttonLabel.color=UI_TemaVisual.Paper; buttonLabel.fontSize=17; }
+            buttonLabel=button.GetComponentInChildren<TMP_Text>(true); if(buttonLabel!=null) { if (UI_TemaVisual.DialogueFont != null) buttonLabel.font = UI_TemaVisual.DialogueFont; buttonLabel.color=UI_TemaVisual.Paper; buttonLabel.fontSize=17; }
             title.transform.SetAsLastSibling(); body.transform.SetAsLastSibling(); button.transform.SetAsLastSibling();
         }
-        internal void Open(string speaker) { openedAt=Time.unscaledTime; Line(speaker); }
-        internal void Line(string speaker)
+        internal void Open(string speaker, bool hasNext) { openedAt=Time.unscaledTime; Line(speaker, hasNext); }
+        internal void Line(string speaker, bool hasNext)
         {
-            lineAt=Time.unscaledTime; var texture=Portrait(speaker); portrait.texture=texture; portrait.enabled=texture!=null;
+            hasNextLine = hasNext;
+            currentSpeaker = speaker;
+            BeginText();
+            var texture=Portrait(speaker); portrait.texture=texture; portrait.enabled=texture!=null;
             if (texture != null)
             {
                 float aspect=(float)texture.width/texture.height;
@@ -126,10 +134,51 @@ namespace JejakAsa
                 Place(portrait.rectTransform,16+(168-width)/2,220-height,width,height);
             }
         }
+
+        internal void BeginText()
+        {
+            lineReveal.Begin(body.text, currentSpeaker);
+            body.maxVisibleCharacters = 0;
+            updateTextMesh = true;
+            UpdateText();
+        }
+
+        internal bool RevealText()
+        {
+            if (!lineReveal.RevealAll()) return false;
+            UpdateText();
+            return true;
+        }
+
         private void Update()
         {
             if(group!=null) group.alpha=Mathf.Lerp(.7f,1,Mathf.Clamp01((Time.unscaledTime-openedAt)/.2f));
-            if(body!=null) body.alpha=Mathf.Lerp(.7f,1,Mathf.Clamp01((Time.unscaledTime-lineAt)/.16f));
+            if (!UI_TransisiPerjalanan.IsActive) lineReveal.Tick();
+            UpdateText();
+        }
+
+        private void UpdateText()
+        {
+            if (body == null || !isActiveAndEnabled) return;
+            if (updateTextMesh)
+            {
+                body.ForceMeshUpdate();
+                updateTextMesh = false;
+            }
+
+            int visibleLength = lineReveal.VisibleLength;
+            bool revealing = visibleLength < (body.text?.Length ?? 0);
+            int visibleCharacters = body.textInfo.characterCount;
+            if (revealing)
+            {
+                visibleCharacters = 0;
+                while (visibleCharacters < body.textInfo.characterCount &&
+                       body.textInfo.characterInfo[visibleCharacters].index < visibleLength)
+                    visibleCharacters++;
+            }
+            body.maxVisibleCharacters = visibleCharacters;
+            if (hint != null) hint.text = revealing ? "Enter / Spasi  Tampilkan teks" : "Enter / Spasi / Esc  Lanjut";
+            if (buttonLabel != null) buttonLabel.text = revealing ? "Teks utuh" : hasNextLine ? "Lanjut" : "Tutup";
         }
     }
 }

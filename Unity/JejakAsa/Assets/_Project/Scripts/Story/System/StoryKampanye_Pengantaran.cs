@@ -63,7 +63,16 @@ namespace JejakAsa
                         return OpenReminder(npc, "G10-TungguLaporan");
                     return progress.isOpheliaTalkDone
                         ? OpenReminder(npc, day == 5 ? "Ophelia-Pamit" : "G10-SetelahPercakapan")
-                        : Open(npc, flow, () => flow.CompleteOpheliaTalk(), Lines(day, Ophelia[day - 1]));
+                        : Open(npc, flow, () =>
+                        {
+                            void Complete()
+                            {
+                                if (ReferenceEquals(progress, flow.Progress) && flow.CurrentDay == day)
+                                    flow.CompleteOpheliaTalk();
+                            }
+                            if (day != 5 || !StoryKampanye_Pelukan.TryPlay(npc, Complete))
+                                Complete();
+                        }, Lines(day, Ophelia[day - 1]));
                 case StoryNpcType.Ibu when flow.CurrentPhase == DayPhase.RumahMalam:
                 case StoryNpcType.Ayah when flow.CurrentPhase == DayPhase.RumahMalam:
                     if (progress.isFamilyTalkDone)

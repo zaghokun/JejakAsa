@@ -44,7 +44,7 @@ namespace JejakAsa
         private DialogueLine[] activeLines;
         private System.Action sequenceCompleted;
         private float dialogueOpenedAt;
-        private float dialogueLineAt;
+        private readonly UI_TeksDialogBertahap lineReveal = new();
         public static event System.Action<string> SpeakerChanged;
         internal static void NotifySpeaker(string speaker) => SpeakerChanged?.Invoke(speaker);
         private static int escapeConsumedFrame = -1;
@@ -55,7 +55,9 @@ namespace JejakAsa
         internal float EarliestAdvanceTime { get; set; }
         internal string ActiveSpeaker => activeLines != null && activeLines.Length > 0 ? activeLines[dialogueLineIndex].speaker : characterName;
         internal int ActiveLineIndex => dialogueLineIndex;
-        internal string ActiveText => activeLines != null && activeLines.Length > 0 ? activeLines[dialogueLineIndex].text : string.Empty;
+        private string ActiveText => activeLines != null && activeLines.Length > 0 ? activeLines[dialogueLineIndex].text : string.Empty;
+        internal string VisibleText => lineReveal.VisibleText;
+        internal bool IsRevealingText => lineReveal.IsRevealing;
 
         private void Start()
         {
@@ -75,6 +77,7 @@ namespace JejakAsa
             float dist = Vector3.Distance(transform.position, playerTransform.position);
             isPlayerInRange = dist <= interactionRadius && !Interaction_Rumah.HomeInteractionIsCloser(playerTransform, dist);
 
+            if (isDialogueOpen && !HidePresentation) TickText();
             Keyboard kb = Keyboard.current;
             if (kb == null)
                 return;
@@ -87,7 +90,7 @@ namespace JejakAsa
             {
                 if (kb.escapeKey.wasPressedThisFrame)
                     escapeConsumedFrame = Time.frameCount;
-                CloseDialogue();
+                RequestAdvance(kb.escapeKey.wasPressedThisFrame);
             }
         }
 
@@ -144,7 +147,8 @@ namespace JejakAsa
                 movement.enabled = false;
             }
             dialogueLineIndex = 0;
-            dialogueOpenedAt = dialogueLineAt = Time.unscaledTime;
+            dialogueOpenedAt = Time.unscaledTime;
+            lineReveal.Begin(ActiveText, ActiveSpeaker);
             dialogueAdvanceFrame = -1;
 
             if (completesPhaseDialogue && activeLines.Length <= 1)
@@ -203,7 +207,7 @@ namespace JejakAsa
             if (activeLines != null && dialogueLineIndex + 1 < activeLines.Length)
             {
                 dialogueLineIndex++;
-                dialogueLineAt = Time.unscaledTime;
+                lineReveal.Begin(ActiveText, ActiveSpeaker);
                 SpeakerChanged?.Invoke(activeLines[dialogueLineIndex].speaker);
                 return;
             }
@@ -213,6 +217,19 @@ namespace JejakAsa
             EndDialogue();
             completed?.Invoke();
         }
+
+        internal void RequestAdvance(bool skipReveal = false)
+        {
+            if (dialogueAdvanceFrame == Time.frameCount || Time.unscaledTime < EarliestAdvanceTime) return;
+            if (!skipReveal && lineReveal.RevealAll())
+            {
+                dialogueAdvanceFrame = Time.frameCount;
+                return;
+            }
+            CloseDialogue();
+        }
+
+        internal void TickText() => lineReveal.Tick();
 
         public void CancelSequence()
         {
@@ -258,7 +275,6 @@ namespace JejakAsa
             float sw = Screen.width / scale, sh = Screen.height / scale;
             bool configured = activeLines != null && activeLines.Length > 0;
             string speaker = configured && !string.IsNullOrEmpty(activeLines[dialogueLineIndex].speaker) ? activeLines[dialogueLineIndex].speaker : characterName;
-            string text = ActiveText;
             Rect r = new Rect((sw - 1120) / 2, sh - 268, 1120, 236);
             r.y += 12 * (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((Time.unscaledTime - dialogueOpenedAt) / .2f)));
             UI_TemaVisual.Card(r);
@@ -267,14 +283,15 @@ namespace JejakAsa
             if (portrait != null) GUI.DrawTexture(new Rect(r.x + 16, r.y - 22, 168, 242), portrait, ScaleMode.ScaleToFit, true);
             UI_TemaVisual.Fill(new Rect(r.x + 206, r.y + 46, 20, 3), UI_TemaVisual.Clay);
             GUI.Label(new Rect(r.x + 240, r.y + 35, 620, 32), speaker, UI_TemaVisual.LabelStyle);
-            Color color = GUI.color; GUI.color = new Color(1, 1, 1, color.a * Mathf.Lerp(.7f, 1, Mathf.Clamp01((Time.unscaledTime - dialogueLineAt) / .16f)));
-            GUI.Label(new Rect(r.x + 206, r.y + 82, 850, 82), text, UI_TemaVisual.DialogueTextStyle);
-            GUI.color = color;
+            GUI.Label(new Rect(r.x + 206, r.y + 82, 850, 82), VisibleText, UI_TemaVisual.DialogueTextStyle);
             UI_TemaVisual.Rule(r.x + 206, r.y + 175, 886);
             bool next = configured && dialogueLineIndex + 1 < activeLines.Length;
             string counter = configured ? (dialogueLineIndex + 1) + " / " + activeLines.Length + "     ·     " : "";
-            GUI.Label(new Rect(r.x + 206, r.y + 190, 680, 24), counter + "Enter / Spasi / Esc  Lanjut", UI_TemaVisual.Small);
-            if (UI_TemaVisual.Button(new Rect(r.xMax - 174, r.y + 187, 146, 34), next ? "Lanjut  >" : "Selesai", UI_TemaVisual.TealBtnStyle)) CloseDialogue();
+            bool revealing = IsRevealingText;
+            string hint = revealing ? "Enter / Spasi  Tampilkan teks" : "Enter / Spasi / Esc  Lanjut";
+            GUI.Label(new Rect(r.x + 206, r.y + 190, 680, 24), counter + hint, UI_TemaVisual.Small);
+            string action = revealing ? "Teks utuh" : next ? "Lanjut  >" : "Selesai";
+            if (UI_TemaVisual.Button(new Rect(r.xMax - 206, r.y + 187, 178, 34), action, UI_TemaVisual.TealBtnStyle)) RequestAdvance();
             GUI.matrix = old;
         }
     }

@@ -321,9 +321,9 @@ Build lama tidak mencerminkan revisi. Buat build baru, lalu catat langkah, hasil
 4. Uji save/load dan konfirmasi penggantian slot, kamera, audio serta UI pada 1920×1080 dan 1280×720.
 5. Salin seluruh folder build ke komputer Windows lain dan uji tanpa Editor atau internet, termasuk keluar aplikasi.
 
-### Musik sementara untuk graybox
+### Audio permainan
 
-Eksplorasi: [Loop Town — Fupi](https://opengameart.org/content/loop-town), CC0. Periksa kembali kredit aset yang benar-benar dipakai pada build final.
+Musik dan ambience berganti sesuai lokasi dan fase cerita. Musik mengecil saat dialog dan tampilan hasil misi. Pengaturan volume utama mencakup musik, ambience, suara dialog, dan efek. [Daftar audio yang digunakan](#audio).
 
 
 ### Pengujian otomatis Play Mode
@@ -374,7 +374,7 @@ docs/                             Acuan desain, rencana, presentasi, bukti visua
 
 ## Daftar aset dan sumber
 
-Inventaris **23 November 2026**, berdasarkan dependensi delapan scene build (`MainMenu`, `Rumah`, `Posko`, `Kampung`, `Kampung_L2`–`Kampung_L5`), folder `Resources`, source Blender/GLB dan registri staging. Tabel berikut mengelompokkan model, tekstur, material, UI, font dan audio menurut sumbernya. **[Inventaris per file: 260 entri, sumber, status pemakaian dan SHA-256](docs/asset-inventory.csv)** mencakup semua file pada `Art`, `Audio`, `Resources`, `UI`, `Materials`, resource TMP serta source `.blend`/`.glb` di `ArtSource`; file `.meta` tidak dihitung sebagai aset terpisah.
+Inventaris dasar **23 November 2026** mencatat dependensi delapan scene build (`MainMenu`, `Rumah`, `Posko`, `Kampung`, `Kampung_L2`–`Kampung_L5`), folder `Resources`, source Blender/GLB dan registri staging. Inventaris audio diperbarui **29 November 2026**. [Inventaris per file, sumber, status pemakaian dan SHA-256](docs/asset-inventory.csv) mencakup aset Unity dan sumber art yang tercatat.
 
 Status `scene_dependency` berarti file direferensikan scene, termasuk dependensi objek yang mungkin nonaktif. `resources_available_dynamic_or_fallback` berarti tersedia untuk pemuatan runtime/fallback, bukan bukti selalu tampil. `editable_source_only` merupakan sumber produksi; `stored_not_found_in_scene_dependencies` merupakan file tersimpan yang tidak ditemukan pada dependensi scene saat pemeriksaan. Geometri yang dibuat langsung di scene dicatat lewat alat pembuatnya di bawah.
 
@@ -491,11 +491,24 @@ Pertahankan file lisensi dan pemberitahuan hak cipta font ketika membagikan sour
 
 ### Audio
 
-| Aset | Sumber / pembuat | Lisensi dan pemakaian |
+Seluruh audio aktif di `Assets/_Project/Resources/AudioJejakAsa` dibuat khusus untuk Jejak Asa melalui sintesis lokal. Komposisi, bunyi instrumen, suku kata dan efek berasal dari generator proyek tanpa sampel atau rekaman eksternal. [Sumber generator](ArtSource/Audio/compose_jejak_asa.py) · [Inventaris 40 berkas audio aktif beserta SHA-256](docs/asset-inventory.csv).
+
+| Berkas aktif | Jenis | Pemakaian |
 | --- | --- | --- |
-| `Audio/LoopTown.ogg` — **Loop Town** | **Fupi**, [OpenGameArt](https://opengameart.org/content/loop-town); nama file unduhan `loopcity.ogg` | CC0; musik eksplorasi yang ditemukan pada dependensi scene |
-| `Audio/UrbanBattle.ogg` — **Urban Battle** | **MintoDog**, [OpenGameArt](https://opengameart.org/content/urban-battle); file lokal identik dengan unduhan `urban_battle_bpm135_0.ogg` | CC0; musik battle lama tersimpan, tidak ditemukan pada dependensi delapan scene revisi |
-| `Audio/Prologue/UnderWatch.wav` | Sintesis asli proyek melalui [prepare_assets.py](ArtSource/P03P05/prepare_assets.py) | Suara rendah 24 detik untuk P05; dibuat dari nada/noise deterministik, tanpa rekaman pihak ketiga |
+| `Musik/LampuTeras.wav` | Musik | Menu utama dan Rumah pada pagi hari |
+| `Musik/MejaPosko.wav` | Musik | Briefing, aktivitas dan laporan di Posko |
+| `Musik/MenyusuriGang.wav` | Musik | Misi di wilayah 1, 2, 3 dan 5 |
+| `Musik/GangSelepasSenja.wav` | Musik | Wilayah 4 dan Rumah malam |
+| `Musik/DiBalikGang.wav` | Musik | Adegan ancaman P05 |
+| `Musik/SetelahPamit.wav` | Musik | Penutup cerita |
+| `Suasana/GangSiang.wav`, `Suasana/GangMalam.wav` | Ambience | Udara dan burung pada siang hari, udara dan serangga pada malam hari |
+| `Dialog/Vicky1–3.wav`, `Dialog/Ophelia1–3.wav`, `Dialog/Ibu1–3.wav`, `Dialog/Jonathan1–3.wav`, `Dialog/Warga1–3.wav`, `Dialog/Preman1–3.wav` | Suara dialog | Enam profil suku kata pendek yang mengikuti teks berjalan. Tiap profil punya tiga variasi |
+| `Efek/PilihMenu.wav`, `Efek/Konfirmasi.wav` | Efek | Sorotan dan pilihan menu |
+| `Efek/Langkah1–3.wav`, `Efek/Ciprat1–3.wav` | Efek | Langkah di permukaan kering dan genangan |
+| `Efek/AmbilPaket.wav`, `Efek/PaketDiserahkan.wav`, `Efek/Bahaya.wav` | Efek | Pengambilan paket, penyerahan bantuan dan penalti |
+| `Efek/MisiBerhasil.wav`, `Efek/MisiBerakhir.wav`, `Efek/HariBaru.wav` | Efek | Hasil sukses, gagal atau parsial, dan pergantian hari |
+
+`Audio/LoopTown.ogg` (Fupi, CC0), `Audio/UrbanBattle.ogg` (MintoDog, CC0), dan `Audio/Prologue/UnderWatch.wav` (sintesis proyek) tersimpan sebagai arsip. [Loop Town](https://opengameart.org/content/loop-town) · [Urban Battle](https://opengameart.org/content/urban-battle) · [Sumber UnderWatch](ArtSource/P03P05/prepare_assets.py).
 
 ### Library lokal dan kelengkapan sumber
 

@@ -13,14 +13,13 @@ namespace JejakAsa
         [SerializeField] private Transform player;
         [SerializeField] private GameObject cinematicSets;
         [SerializeField] private Transform deddyCamera, deddyLookAt, gasCamera, gasLookAt;
-        [SerializeField] private AudioSource tensionAudio;
         [SerializeField, Min(.2f)] private float minimumLineSeconds = .85f;
         private static P05_BayanganAncaman active;
         public static bool IsActive => active != null && active.playing;
         public bool IsPlaying => playing;
         private bool playing, gasShot, ending;
         private int gasShotStartLine;
-        private float fade, shotStartedAt, startedAt;
+        private float fade, shotStartedAt;
         private Camera cameraReference;
         private Camera_IsometrikTetap follow;
         private Player_Gerak movement;
@@ -36,8 +35,6 @@ namespace JejakAsa
         private bool oldFog;
         private readonly List<Light> dayLights = new List<Light>();
         private readonly List<float> lightLevels = new List<float>();
-        private readonly List<AudioSource> sceneAudio = new List<AudioSource>();
-        private readonly List<float> sceneAudioLevels = new List<float>();
 
         public bool Play()
         {
@@ -48,7 +45,6 @@ namespace JejakAsa
             var gasLines = StoryData_NaskahKampanye.Get("P05B");
             gasShotStartLine = deddyLines.Length;
             active = this; playing = true; ending = false; gasShot = false; fade = 0;
-            startedAt = Time.unscaledTime;
             CaptureState();
             StoryDialog_InteraksiNPC.SpeakerChanged += OnSpeaker;
             StartCoroutine(Begin(deddyLines.Concat(gasLines).ToArray()));
@@ -68,13 +64,10 @@ namespace JejakAsa
             oldAmbientMode = RenderSettings.ambientMode; oldAmbient = RenderSettings.ambientLight;
             oldAmbientIntensity = RenderSettings.ambientIntensity;
             oldFog = RenderSettings.fog; oldFogColor = RenderSettings.fogColor; oldFogMode = RenderSettings.fogMode; oldFogDensity = RenderSettings.fogDensity;
-            dayLights.Clear(); lightLevels.Clear(); sceneAudio.Clear(); sceneAudioLevels.Clear();
+            dayLights.Clear(); lightLevels.Clear();
             foreach (var light in FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (light.gameObject.scene == gameObject.scene && !light.transform.IsChildOf(cinematicSets.transform))
                 { dayLights.Add(light); lightLevels.Add(light.intensity); }
-            foreach (var audio in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
-                if (audio.gameObject.scene == gameObject.scene && audio != tensionAudio)
-                { sceneAudio.Add(audio); sceneAudioLevels.Add(audio.volume); }
         }
 
         private IEnumerator Begin(DialogueLine[] lines)
@@ -87,7 +80,6 @@ namespace JejakAsa
             cameraReference.orthographic = false; cameraReference.fieldOfView = 40;
             cameraReference.clearFlags = CameraClearFlags.SolidColor; cameraReference.backgroundColor = new Color(.008f,.012f,.021f);
             shotStartedAt = Time.unscaledTime; ApplyCamera();
-            if (tensionAudio != null) { tensionAudio.volume = 0; tensionAudio.Play(); }
             yield return FadeTo(0, .8f);
             yield return new WaitForSecondsRealtime(.75f);
             if (!narrator.OpenSequence(lines, () => StartCoroutine(Complete())))
@@ -113,9 +105,7 @@ namespace JejakAsa
         {
             if (!playing || !cinematicSets.activeSelf) return;
             ApplyCamera();
-            for (int i = 0; i < sceneAudio.Count; i++) if (sceneAudio[i] != null) sceneAudio[i].volume = sceneAudioLevels[i] * .08f;
-            if (tensionAudio != null)
-                tensionAudio.volume = .42f * Mathf.Clamp01((Time.unscaledTime - startedAt) / 2.5f) * (1 - fade);
+            if (narrator != null && narrator.IsDialogueOpen && fade < .65f) narrator.TickText();
         }
         private void ApplyCamera()
         {
@@ -144,9 +134,7 @@ namespace JejakAsa
         private void RestoreWorldAndCamera()
         {
             if (cinematicSets != null) cinematicSets.SetActive(false);
-            if (tensionAudio != null) tensionAudio.Stop();
             for (int i = 0; i < dayLights.Count; i++) if (dayLights[i] != null) dayLights[i].intensity = lightLevels[i];
-            for (int i = 0; i < sceneAudio.Count; i++) if (sceneAudio[i] != null) sceneAudio[i].volume = sceneAudioLevels[i];
             RenderSettings.ambientMode = oldAmbientMode; RenderSettings.ambientLight = oldAmbient; RenderSettings.ambientIntensity = oldAmbientIntensity;
             RenderSettings.fog = oldFog; RenderSettings.fogColor = oldFogColor; RenderSettings.fogMode = oldFogMode; RenderSettings.fogDensity = oldFogDensity;
             if (cameraReference != null)
@@ -194,9 +182,10 @@ namespace JejakAsa
                     hintStyle = UI_TemaVisual.Text(13,new Color(.58f,.61f,.63f),false,TextAnchor.MiddleRight);
                 }
                 GUI.Label(new Rect(76,h-151,w-152,24),narrator.ActiveSpeaker.ToUpperInvariant(),speakerStyle);
-                GUI.Label(new Rect(76,h-120,w-152,82),narrator.ActiveText,subtitleStyle);
-                if (Time.unscaledTime >= narrator.EarliestAdvanceTime && GUI.Button(new Rect(w-320,h-32,244,24),"Enter / Klik untuk lanjut  >",hintStyle))
-                    narrator.CloseDialogue();
+                GUI.Label(new Rect(76,h-120,w-152,82),narrator.VisibleText,subtitleStyle);
+                string action = narrator.IsRevealingText ? "Enter / Klik untuk teks utuh" : "Enter / Klik untuk lanjut  >";
+                if (Time.unscaledTime >= narrator.EarliestAdvanceTime && GUI.Button(new Rect(w-320,h-32,244,24),action,hintStyle))
+                    narrator.RequestAdvance();
             }
             if (fade > 0) UI_TemaVisual.Fill(new Rect(0,0,w,h),new Color(0,0,0,fade));
             GUI.matrix = old;
