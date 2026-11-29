@@ -716,12 +716,12 @@ Cerita mendukung SDG 1, 11, dan 16. Bantuan tidak digambarkan sebagai penyelesai
 
 ### L5-14 — Layar akhir
 
-[Visual kampung pada sore/malam, posko dan warga. Kredit dapat muncul setelah layar penutup.]
+[Layar penutup tipografi dengan kredit singkat.]
 
 **Narasi:** Satu pengantaran tidak menyelesaikan semua persoalan. Namun, ketika warga didengar dan bekerja bersama, harapan memiliki tempat untuk tumbuh.
 
 **Teks layar:** `JEJAK ASA`  
-`Bantuan sampai, harapan tumbuh.`
+`TAMAT`
 
 **Pilihan:** `Kembali ke Menu Utama`.
 

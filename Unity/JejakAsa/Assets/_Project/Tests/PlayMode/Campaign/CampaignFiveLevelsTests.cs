@@ -457,8 +457,7 @@ public sealed class CampaignFiveLevelsTests : InputTestFixture
             Assert.That(flow.Progress.completedLevels, Is.EquivalentTo(new[] { 1, 2, 3, 4, 5 }));
             Assert.That(flow.CanGoToPoskoFromHome(out string reason), Is.False);
             Assert.That(reason, Does.Contain("selesai"));
-            Assert.That(Resources.Load<Texture2D>("JejakAsaUI/EpilogPosko"), Is.Not.Null);
-            yield return new WaitForSecondsRealtime(2.05f);
+            yield return new WaitForSecondsRealtime(.47f);
             yield return Press(Key.Enter);
             yield return TransitionTest.Wait("MainMenu");
         }

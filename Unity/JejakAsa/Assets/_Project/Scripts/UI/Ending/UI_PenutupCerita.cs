@@ -3,7 +3,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using JejakAsa;
 
-// layar penutup pas kelima hari udah selesai (fase Tamat)
 public class UI_PenutupCerita : MonoBehaviour
 {
     static UI_PenutupCerita yangAda;
@@ -22,8 +21,10 @@ public class UI_PenutupCerita : MonoBehaviour
     float waktuBuka;
     string sceneTadi = "";
     bool storyboardEnding;
-    Texture2D villageArt;
-    const float previewSeconds = 1.5f;
+    string narasi;
+    const float fadeSeconds = .4f;
+    private static readonly Color Backdrop = UI_TemaVisual.Hex(0x152921);
+    private GUIStyle letteringFace, letteringRim, letteringDepth, caption, body, credit;
 
     void Update()
     {
@@ -48,13 +49,13 @@ public class UI_PenutupCerita : MonoBehaviour
                 lagiBuka = true;
                 waktuBuka = Time.unscaledTime;
                 storyboardEnding = gm.Progress.usesCampaignStoryboard;
-                if (storyboardEnding && villageArt == null)
-                    villageArt = Resources.Load<Texture2D>("JejakAsaUI/EpilogPosko");
+                narasi = storyboardEnding ? StoryKampanye_Pengantaran.EndingNarration :
+                    "Bantuan sudah sampai ke warga kampung. Terima kasih sudah ikut melangkah bersama Vicky.";
             }
         }
 
         if (lagiBuka && !UI_TransisiPerjalanan.IsActive && Keyboard.current != null &&
-            Time.unscaledTime - waktuBuka >= (storyboardEnding && villageArt != null ? previewSeconds + .4f : .4f))
+            Time.unscaledTime - waktuBuka >= fadeSeconds)
         {
             if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame) KeMenuUtama();
             if (!storyboardEnding && Keyboard.current.digit2Key.wasPressedThisFrame) Tutup();
@@ -82,6 +83,7 @@ public class UI_PenutupCerita : MonoBehaviour
         if (!lagiBuka || UI_MenuSesi.PresentationBlocked) return;
 
         UI_TemaVisual.EnsureInitialized();
+        InitStyles();
         using var travelTint = UI_TemaVisual.FadeWithTravel();
         GUI.depth = -950;
         Matrix4x4 lamaMatrix = GUI.matrix;
@@ -90,41 +92,62 @@ public class UI_PenutupCerita : MonoBehaviour
         float lebarLayar = Screen.width / skala;
         float tinggiLayar = Screen.height / skala;
 
-        float elapsed = Time.unscaledTime - waktuBuka;
-        float preview = storyboardEnding && villageArt != null ? previewSeconds : 0f;
-        float muncul = Mathf.Clamp01((elapsed - preview) / 0.4f);
-        if (storyboardEnding && villageArt != null)
-            GUI.DrawTexture(new Rect(0, 0, lebarLayar, tinggiLayar), villageArt, ScaleMode.ScaleAndCrop);
-        if (elapsed < preview)
-        {
-            GUI.matrix = lamaMatrix;
-            return;
-        }
-        GUI.DrawTexture(new Rect(0, 0, lebarLayar, tinggiLayar), UI_TemaVisual.DimTex);
+        float muncul = Mathf.SmoothStep(0f, 1f, (Time.unscaledTime - waktuBuka) / fadeSeconds);
+        var backdrop = Backdrop;
+        backdrop.a = muncul;
+        UI_TemaVisual.Fill(new Rect(0, 0, lebarLayar, tinggiLayar), backdrop);
 
-        Rect kartu = new Rect((lebarLayar - 660) / 2, (tinggiLayar - 560) / 2 + (1 - muncul) * 16, 660, 560);
-        if (storyboardEnding)
-            UI_TemaVisual.Header(kartu, "BANTUAN SAMPAI, HARAPAN TUMBUH", "JEJAK ASA", StoryKampanye_Pengantaran.EndingNarration);
-        else
-            UI_TemaVisual.Header(kartu, "PERJALANAN SELESAI", "Lima hari, lima jejak harapan.", "Bantuan sudah sampai ke warga kampung. Terima kasih sudah ikut melangkah bersama Vicky.");
+        float tengah = lebarLayar * .5f;
+        float atas = tinggiLayar * .5f - 196f + (1f - muncul) * 14f;
+        Color lamaWarna = GUI.color;
+        GUI.color = new Color(lamaWarna.r, lamaWarna.g, lamaWarna.b, lamaWarna.a * muncul);
+        GUI.Label(new Rect(tengah - 210, atas, 420, 30), "JEJAK ASA", caption);
+        DrawLettering(new Rect(tengah - 350, atas + 31, 700, 166));
+        var rule = UI_TemaVisual.Gold;
+        rule.a = muncul;
+        UI_TemaVisual.Fill(new Rect(tengah - 49, atas + 213, 98, 2), rule);
+        GUI.Label(new Rect(tengah - 350, atas + 232, 700, 76), narasi, body);
+        GUI.Label(new Rect(0, tinggiLayar - 54, lebarLayar, 24), "Kelompok 5  ·  Grafika Komputer", credit);
 
-        // hari 1-5 semua udah selesai
-        UI_TemaVisual.Journey(new Rect(kartu.x + 56, kartu.y + 214, kartu.width - 112, 100), 5, 5);
+        if (muncul >= 1f && UI_TemaVisual.Button(new Rect(tengah - 176, atas + 333, 352, 52),
+            "Kembali ke menu utama", UI_TemaVisual.TealBtnStyle)) KeMenuUtama();
+        if (!storyboardEnding && muncul >= 1f && UI_TemaVisual.Button(new Rect(tengah - 176, atas + 395, 352, 45),
+            "Lihat-lihat rumah dulu", UI_TemaVisual.AmberBtnStyle)) Tutup();
 
-        // hati2 kecil
-        for (int i = 0; i < 3; i++)
-        {
-            UI_TemaVisual.Ikon(new Rect(kartu.x + kartu.width / 2 - 42 + i * 30, kartu.y + 330, 20, 20), "hati", UI_TemaVisual.Clay);
-        }
-
-        GUIStyle kredit = new GUIStyle(UI_TemaVisual.Small);
-        kredit.alignment = TextAnchor.MiddleCenter;
-        GUI.Label(new Rect(kartu.x, kartu.y + 360, kartu.width, 22), "Jejak Asa  -  Kelompok 5  -  Grafika Komputer", kredit);
-
-        if (UI_TemaVisual.Button(new Rect(kartu.x + 56, kartu.y + 404, kartu.width - 112, 54), "1. Kembali ke menu utama", UI_TemaVisual.TealBtnStyle)) KeMenuUtama();
-        if (!storyboardEnding && UI_TemaVisual.Button(new Rect(kartu.x + 56, kartu.y + 468, kartu.width - 112, 46), "2. Lihat-lihat rumah dulu", UI_TemaVisual.AmberBtnStyle)) Tutup();
-        GUI.Label(new Rect(kartu.x, kartu.y + 522, kartu.width, 20), storyboardEnding ? "1 / Enter  Menu utama" : "1 / Enter  Menu utama     2  Tutup", UI_TemaVisual.HintStyle);
-
+        GUI.color = lamaWarna;
         GUI.matrix = lamaMatrix;
+    }
+
+    private void InitStyles()
+    {
+        if (letteringFace != null) return;
+        letteringFace = UI_TemaVisual.Text(157, UI_TemaVisual.Hex(0x51764D), true, TextAnchor.MiddleCenter);
+        letteringRim = UI_TemaVisual.Text(157, UI_TemaVisual.Paper, true, TextAnchor.MiddleCenter);
+        letteringDepth = UI_TemaVisual.Text(157, UI_TemaVisual.Hex(0x392C23), true, TextAnchor.MiddleCenter);
+        caption = UI_TemaVisual.Text(22, UI_TemaVisual.Gold, true, TextAnchor.MiddleCenter);
+        body = UI_TemaVisual.Text(25, UI_TemaVisual.Paper, false, TextAnchor.MiddleCenter);
+        credit = UI_TemaVisual.Text(16, UI_TemaVisual.Linen, false, TextAnchor.MiddleCenter);
+    }
+
+    private void DrawLettering(Rect title)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        Matrix4x4 before = GUI.matrix;
+        GUIUtility.RotateAroundPivot(-4f, title.center);
+        DrawLetterOutline(new Rect(title.x + 1f, title.y + 7f, title.width, title.height), letteringDepth, 6f);
+        DrawLetterOutline(title, letteringRim, 4.5f);
+        GUI.Label(title, "TAMAT", letteringFace);
+        GUI.matrix = before;
+    }
+
+    private static void DrawLetterOutline(Rect title, GUIStyle style, float radius)
+    {
+        for (int i = 0; i < 12; i++)
+        {
+            float angle = i * (Mathf.PI / 6f);
+            Rect layer = title;
+            layer.position += new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+            GUI.Label(layer, "TAMAT", style);
+        }
     }
 }
